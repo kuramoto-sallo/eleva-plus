@@ -43,6 +43,7 @@
   --ink-foreground: oklch(97% 0.005 275);
   --ink-muted: oklch(72% 0.03 275);
   --ink-border: oklch(100% 0 0 / 0.12);
+  --lilac: #8f95c4; /* terceira fase da Jornada; texto navy por cima (contraste 5,9:1) */
 
   --gradient-ink: radial-gradient(120% 90% at 85% 10%, oklch(32% 0.09 275) 0%, oklch(17% 0.05 275) 55%);
   --shadow-card: 0 1px 2px oklch(20% 0.05 275 / 0.06), 0 12px 32px -12px oklch(20% 0.05 275 / 0.18);
@@ -79,6 +80,7 @@
   --color-ink-foreground: var(--ink-foreground);
   --color-ink-muted: var(--ink-muted);
   --color-ink-border: var(--ink-border);
+  --color-lilac: var(--lilac);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
