@@ -28,7 +28,7 @@ aprovada pelo jurídico em 26/11/2026.
 |                   | Aceite da política        | `consent_version`, `consent_at`       | versão do texto e momento do aceite                                       |
 
 Subáreas por macroárea (só texto de apoio no formulário): Operações (PPCP, Produção, Engenharia de
-Processos, Qualidade, Logística); Produto (Estilo, Modelagem, Desenvolvimento, Compras, Pilotagem); Mercado
+Processos, Qualidade, Logística); Produto (Estilo, Modelagem, Desenvolvimento, Suprimentos, Pilotagem); Mercado
 (Comercial B2B, E-commerce, Marketing, Trade, Lojas); Gestão (Financeiro, Controladoria, Gestão de Pessoas,
 TI & Dados).
 

@@ -22,3 +22,18 @@ export const phoneSchema = z
   .trim()
   .refine(isValidBrazilianPhone, { message: "Informe um telefone válido com DDD." })
   .transform(normalizePhone);
+
+/**
+ * Máscara do campo enquanto a pessoa digita: (62) 99999-9999 para celular e (62) 3240-1700 para fixo.
+ * Só formata; quem valida é o `phoneSchema`.
+ */
+export function formatPhoneInput(input: string): string {
+  const d = input.replace(/\D/g, "").slice(0, 11);
+  if (d.length === 0) return "";
+  if (d.length <= 2) return `(${d}`;
+  const ddd = d.slice(0, 2);
+  const rest = d.slice(2);
+  if (rest.length <= 4) return `(${ddd}) ${rest}`;
+  const split = rest.length === 9 ? 5 : 4;
+  return `(${ddd}) ${rest.slice(0, split)}-${rest.slice(split)}`;
+}
