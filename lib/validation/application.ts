@@ -37,7 +37,7 @@ export const UFS = [
 
 export const MACRO_AREAS = [
   { value: "operacoes", label: "Operações", areas: "PPCP, Produção, Engenharia de Processos, Qualidade e Logística" },
-  { value: "produto", label: "Produto", areas: "Estilo, Modelagem, Desenvolvimento, Compras e Pilotagem" },
+  { value: "produto", label: "Produto", areas: "Estilo, Modelagem, Desenvolvimento, Suprimentos e Pilotagem" },
   { value: "mercado", label: "Mercado", areas: "Comercial B2B, E-commerce, Marketing, Trade e Lojas" },
   { value: "gestao", label: "Gestão", areas: "Financeiro, Controladoria, Gestão de Pessoas, TI & Dados" },
 ] as const;

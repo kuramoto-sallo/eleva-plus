@@ -1,11 +1,11 @@
 import { ApplicationForm } from "@/components/site/application-form";
 import {
   BeneficiosSection,
-  ProcessoSection,
+  EtapasSection,
+  JornadaSection,
   ProgramaSection,
   RequisitosSection,
   SalloSection,
-  TrilhaSection,
 } from "@/components/site/content-sections";
 import { FloatingVideo } from "@/components/site/floating-video";
 import { Hero } from "@/components/site/hero";
@@ -29,16 +29,16 @@ export default function Home() {
       <MorphingLogo />
       <main id="conteudo" className="flex flex-1 flex-col">
         <Hero />
-        <ProgramaSection />
         <SalloSection />
+        <ProgramaSection />
+        <JornadaSection />
         <RequisitosSection />
         <BeneficiosSection />
-        <TrilhaSection />
-        <ProcessoSection />
+        <EtapasSection />
         <Section id="inscricao" tone="ink-gradient" containerClassName="max-w-4xl">
           <SectionHeading
             id="inscricao"
-            number="07"
+            number="06"
             eyebrow="Inscreva-se"
             title="Pronto para decolar?"
             lead="Queremos conhecer você, suas ideias e o que te motiva. Preencha suas informações e dê o primeiro passo para fazer parte do ELEVE+."

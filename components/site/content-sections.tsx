@@ -8,11 +8,9 @@ import {
   MapPin,
   MessagesSquare,
   MonitorCheck,
-  Plane,
   Repeat,
   Rocket,
   Send,
-  Star,
 } from "lucide-react";
 import { MACRO_AREAS } from "@/lib/validation/application";
 import { SITE_IMAGES } from "@/lib/site-assets";
@@ -21,7 +19,8 @@ import { CtaButton } from "./cta-button";
 import { DashedCurves } from "./dashed-curves";
 import { Section, SectionHeading } from "./section";
 
-// Textos de 01 e 02 vêm do MVP; requisitos, trilha e etapas são os definidos pelo RH (26/11/2026).
+// Ordem e textos revisados pelo Kuramoto em 29/11/2026: 01 O Grupo Sallo, 02 O Programa (com a Jornada),
+// 03 Pré-requisitos, 04 Benefícios, 05 Etapas.
 
 // As fotos são horizontais e aparecem cortadas na vertical (4:5): o `sizes` pede uma versão mais larga que a
 // coluna para a foto não ficar esticada (e borrada) depois do corte.
@@ -41,7 +40,7 @@ export function ProgramaSection() {
           />
         </div>
         <div>
-          <SectionHeading id="programa" number="01" eyebrow="Sobre o ELEVE+" title="Seu futuro começa aqui." />
+          <SectionHeading id="programa" number="02" eyebrow="Sobre o ELEVE+" title="Seu futuro começa aqui." />
           <div className="text-muted-foreground mt-8 flex flex-col gap-5 text-lg leading-relaxed">
             <p>
               O ELEVE+ é o Programa de Estágio do Grupo Sallo, criado para conectar novos talentos a experiências reais
@@ -71,8 +70,8 @@ export function SalloSection() {
         <div className="lg:order-2">
           <SectionHeading
             id="sallo"
-            number="02"
-            eyebrow="Sobre a Sallo"
+            number="01"
+            eyebrow="O Grupo Sallo"
             title="Uma história de evolução. Um futuro de oportunidades."
             dark
           />
@@ -83,13 +82,8 @@ export function SalloSection() {
               industrial de 30 mil m², mais de 1.000 colaboradores diretos e 3.000 indiretos.
             </p>
             <p>
-              Nosso ecossistema é formado pelo Grupo Sallo, Sallo Jeans, Sallo Junior, Balada Jeans, Sallo Têxtil e
-              Somos Sallo, conectando moda, tecnologia e desenvolvimento humano.
-            </p>
-            <p>
-              Por meio do Projeto Heliponto, promovemos a ressocialização de reeducandos do Módulo de Respeito,
-              oferecendo capacitação profissional, trabalho digno e emprego garantido em nossa fábrica após o
-              cumprimento da pena.
+              Nosso ecossistema é formado pelo Grupo Sallo, Sallo Jeans, Sallo Junior, Balada Jeans e Sallo Têxtil,
+              conectando moda, tecnologia e desenvolvimento humano.
             </p>
             <p>
               Investimos continuamente em inovação, tecnologia e pessoas. Agora, queremos conectar a força da nossa
@@ -119,24 +113,19 @@ export function SalloSection() {
 const REQUIREMENTS = [
   {
     icon: GraduationCap,
-    title: "Escolaridade e cursos",
+    title: "Cursos",
     text: "Graduação em Administração, Engenharia de Produção, Engenharias em geral, Economia, Ciências Contábeis, Design de Moda, Publicidade, Marketing, Psicologia, Sistemas de Informação, Ciência da Computação ou Estatística, ou áreas afins.",
   },
-  { icon: BookOpen, title: "Semestres elegíveis", text: "Formatura prevista a partir de dezembro de 2027." },
+  { icon: BookOpen, title: "Formação", text: "Formatura prevista a partir de dezembro de 2027 até dezembro de 2028." },
   {
     icon: Clock,
-    title: "Disponibilidade de horário",
+    title: "Disponibilidade",
     text: "6 horas por dia (30 por semana), em turno fixo de manhã ou de tarde, compatível com as suas aulas.",
   },
   {
     icon: MapPin,
-    title: "Localidade",
+    title: "Localidade & Modelo de Trabalho",
     text: "Estágio presencial na sede do Grupo Sallo, no Polo Empresarial Goiás, em Aparecida de Goiânia.",
-  },
-  {
-    icon: Star,
-    title: "Diferenciais",
-    text: "Não exigimos inglês nem experiência. Valorizamos iniciativa, vontade de aprender e afinidade com a nossa cultura.",
   },
 ] as const;
 
@@ -146,11 +135,11 @@ export function RequisitosSection() {
       <SectionHeading
         id="requisitos"
         number="03"
-        eyebrow="Requisitos"
+        eyebrow="Pré-requisitos"
         title="O que você precisa para decolar?"
         lead="Confira os critérios para participar do ELEVE+."
       />
-      <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {REQUIREMENTS.map(({ icon: Icon, title, text }) => (
           <li
             key={title}
@@ -204,14 +193,15 @@ const JOURNEY = [
   },
 ] as const;
 
-export function TrilhaSection() {
+/** Continuação da seção 02: a jornada do estagiário dentro do programa. */
+export function JornadaSection() {
   return (
-    <Section id="trilha" tone="ink">
+    <Section id="jornada" tone="ink">
       <SectionHeading
-        id="trilha"
-        number="05"
-        eyebrow="Trilha de Desenvolvimento"
-        title="Sua jornada de desenvolvimento começa aqui."
+        id="jornada"
+        number="02"
+        eyebrow="A Jornada"
+        title="Sua trilha de desenvolvimento começa aqui."
         lead="Um caminho pensado para você evoluir a cada etapa."
         dark
         center
@@ -257,8 +247,8 @@ const STEPS = [
   { icon: Send, title: "Inscrição", text: "Formulário neste site, com currículo e um vídeo de até 1 minuto." },
   {
     icon: MonitorCheck,
-    title: "Testes online",
-    text: "Raciocínio lógico e numérico, interpretação de texto e perfil comportamental.",
+    title: "Testes Mindsight",
+    text: "Avaliação comportamental, cognitiva e de fit cultural.",
   },
   {
     icon: Factory,
@@ -267,31 +257,26 @@ const STEPS = [
   },
   {
     icon: MessagesSquare,
-    title: "Painel com gestores",
-    text: "Entrevista por competências com gestores de áreas diferentes.",
-  },
-  {
-    icon: Plane,
-    title: "Entrevista final",
-    text: "Conversa com a liderança e o RH. Você recebe retorno em todas as fases.",
+    title: "Painel com Gestores",
+    text: "Entrevista final com as lideranças do Grupo e o RH.",
   },
 ] as const;
 
-export function ProcessoSection() {
+export function EtapasSection() {
   return (
-    <Section id="processo">
+    <Section id="etapas">
       <SectionHeading
-        id="processo"
-        number="06"
+        id="etapas"
+        number="05"
         eyebrow="Processo Seletivo"
         title="Seu caminho até o ELEVE+."
         lead="As datas de cada fase são enviadas por e-mail aos inscritos."
       />
 
-      <ol className="relative mt-16 grid gap-10 md:grid-cols-5 md:gap-6">
+      <ol className="relative mt-16 grid gap-10 md:grid-cols-4 md:gap-6">
         <span
           aria-hidden="true"
-          className="bg-border absolute top-0 bottom-0 left-7 w-px md:top-7 md:right-[10%] md:bottom-auto md:left-[10%] md:h-px md:w-auto"
+          className="bg-border absolute top-0 bottom-0 left-7 w-px md:top-7 md:right-[12.5%] md:bottom-auto md:left-[12.5%] md:h-px md:w-auto"
         />
         {STEPS.map(({ icon: Icon, title, text }, i) => (
           <li key={title} className="relative flex gap-6 md:flex-col">

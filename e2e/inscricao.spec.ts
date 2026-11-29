@@ -2,15 +2,15 @@ import { expect, test } from "@playwright/test";
 
 // Dados fictícios (CLAUDE.md, LGPD).
 
-test("as seções aparecem na ordem do MVP", async ({ page }) => {
+test("as seções aparecem na ordem definida em 29/11/2026", async ({ page }) => {
   await page.goto("/");
   const titles = await page.locator("main section h2").allTextContents();
   expect(titles).toEqual([
-    "Seu futuro começa aqui.",
     "Uma história de evolução. Um futuro de oportunidades.",
+    "Seu futuro começa aqui.",
+    "Sua trilha de desenvolvimento começa aqui.",
     "O que você precisa para decolar?",
     "Benefícios para acompanhar sua jornada.",
-    "Sua jornada de desenvolvimento começa aqui.",
     "Seu caminho até o ELEVE+.",
     "Pronto para decolar?",
   ]);
@@ -29,12 +29,13 @@ test("percorre as 4 etapas e bloqueia formatura antes de dez/2027", async ({ pag
   await page.goto("/#inscricao");
   await page.getByLabel("Nome completo").fill("Maria Teste da Silva");
   await page.getByLabel("E-mail").fill("maria.teste@example.com");
-  await page.getByLabel("Telefone/WhatsApp com DDD").fill("(62) 9 9999-0000");
+  await page.getByLabel("Telefone/WhatsApp com DDD").fill("62999990000");
+  await expect(page.getByLabel("Telefone/WhatsApp com DDD")).toHaveValue("(62) 99999-0000");
   await page.getByLabel("Cidade").fill("Goiânia");
   await page.getByLabel("Estado (UF)").selectOption("GO");
   await page.getByRole("button", { name: "Continuar" }).click();
 
-  await expect(page.getByRole("heading", { name: "Formação" })).toBeFocused();
+  await expect(page.locator("form").getByRole("heading", { name: "Formação" })).toBeFocused();
   await page.getByLabel("Instituição de ensino").fill("Universidade Exemplo");
   await page.getByLabel("Curso").fill("Administração");
   await page.getByLabel("Semestre/período atual").selectOption("5");
@@ -46,7 +47,7 @@ test("percorre as 4 etapas e bloqueia formatura antes de dez/2027", async ({ pag
   await page.getByLabel("Mês").selectOption("12");
   await page.getByRole("button", { name: "Continuar" }).click();
 
-  await expect(page.getByRole("heading", { name: "Interesses e currículo" })).toBeFocused();
+  await expect(page.locator("form").getByRole("heading", { name: "Interesses e currículo" })).toBeFocused();
   await page.getByLabel(/Operações/).check();
   await page.getByLabel("Manhã").check();
   await page.getByLabel("Currículo em PDF").setInputFiles({
@@ -56,7 +57,7 @@ test("percorre as 4 etapas e bloqueia formatura antes de dez/2027", async ({ pag
   });
   await page.getByRole("button", { name: "Continuar" }).click();
 
-  await expect(page.getByRole("heading", { name: "Vídeo e envio" })).toBeFocused();
+  await expect(page.locator("form").getByRole("heading", { name: "Vídeo e envio" })).toBeFocused();
   await page.getByLabel("Link do YouTube").check();
   await page.getByLabel("Link do vídeo no YouTube").fill("https://youtu.be/teste");
   await page.getByLabel(/16 anos ou mais/).check();

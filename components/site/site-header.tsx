@@ -7,11 +7,11 @@ import { CtaButton } from "./cta-button";
 import { HeaderScrollShell } from "./header-scroll-shell";
 
 export const NAV_LINKS = [
+  { href: "/#sallo", label: "O Grupo Sallo" },
   { href: "/#programa", label: "O Programa" },
-  { href: "/#sallo", label: "Sobre a Sallo" },
+  { href: "/#requisitos", label: "Pré-requisitos" },
   { href: "/#beneficios", label: "Benefícios" },
-  { href: "/#trilha", label: "Trilha de Desenvolvimento" },
-  { href: "/#processo", label: "Processo Seletivo" },
+  { href: "/#etapas", label: "Etapas" },
 ] as const;
 
 const CTA = "/#inscricao";

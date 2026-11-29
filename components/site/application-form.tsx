@@ -18,6 +18,7 @@ import {
   type Application,
   type ApplicationInput,
 } from "@/lib/validation/application";
+import { formatPhoneInput } from "@/lib/validation/phone";
 import { Choice, ChoiceGroup, Field, fieldBase } from "./form-fields";
 import { Turnstile, type TurnstileHandle } from "./turnstile";
 import { submitApplication } from "@/lib/applications/submit-client";
@@ -111,6 +112,7 @@ export function ApplicationForm({ turnstileSiteKey }: { turnstileSiteKey: string
     },
   });
   const { register, formState, trigger, getFieldState } = form;
+  const phoneField = register("phone");
   const errors = formState.errors as Partial<Record<StepField, { message?: string }>>;
   const videoMode = useWatch({ control: form.control, name: "videoMode" });
 
@@ -317,12 +319,18 @@ export function ApplicationForm({ turnstileSiteKey }: { turnstileSiteKey: string
               label="Telefone/WhatsApp com DDD"
               required
               error={err("phone")}
-              hint="Ex.: (62) 99999-9999"
+              hint="Use o formato (62) 99999-9999."
             >
               {(a) => (
                 <input
                   {...a}
-                  {...register("phone")}
+                  {...phoneField}
+                  onChange={(e) => {
+                    e.target.value = formatPhoneInput(e.target.value);
+                    return phoneField.onChange(e);
+                  }}
+                  placeholder="(62) 99999-9999"
+                  maxLength={15}
                   type="tel"
                   autoComplete="tel"
                   inputMode="tel"
@@ -386,7 +394,7 @@ export function ApplicationForm({ turnstileSiteKey }: { turnstileSiteKey: string
             </Field>
             <fieldset className="flex flex-col gap-2 sm:col-span-2">
               <legend className="mb-2 text-sm font-medium">
-                Previsão de conclusão do curso{" "}
+                Previsão de conclusão do curso (mês e ano){" "}
                 <span aria-hidden="true" className="text-destructive">
                   *
                 </span>
