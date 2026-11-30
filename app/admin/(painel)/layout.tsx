@@ -8,9 +8,12 @@ async function StaffNav() {
   const staff = await requireStaff();
   return (
     <>
-      <nav aria-label="Área do RH" className="flex items-center gap-1 text-sm">
+      <nav aria-label="Área do RH" className="flex flex-wrap items-center gap-1 text-sm">
         <Link href="/admin" className="hover:bg-accent rounded-md px-3 py-2.5 font-medium">
-          Inscrições
+          Candidaturas
+        </Link>
+        <Link href="/admin/importar" className="hover:bg-accent rounded-md px-3 py-2.5 font-medium">
+          Importar notas
         </Link>
         {staff.role === "admin" && (
           <>
@@ -19,6 +22,12 @@ async function StaffNav() {
             </Link>
             <Link href="/admin/equipe" className="hover:bg-accent rounded-md px-3 py-2.5 font-medium">
               Equipe
+            </Link>
+            <Link href="/admin/criterios" className="hover:bg-accent rounded-md px-3 py-2.5 font-medium">
+              Critérios
+            </Link>
+            <Link href="/admin/auditoria" className="hover:bg-accent rounded-md px-3 py-2.5 font-medium">
+              Auditoria
             </Link>
           </>
         )}

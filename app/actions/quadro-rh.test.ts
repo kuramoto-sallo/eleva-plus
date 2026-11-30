@@ -48,6 +48,10 @@ vi.mock("@/lib/applications/queries", () => ({
   getApplication: (id: string) => getApplication(id),
   listNotes: async () => [{ id: 1, author_id: "u-rh", body: "Boa comunicação.", created_at: "2026-11-30T12:00:00Z" }],
   staffNames: async () => new Map([["u-rh", "RH Teste"]]),
+  listCriteria: async () => [],
+  listEvaluations: async () => [
+    { id: "e1", stage: "painel", evaluator_id: "u-outro", scores: {}, comment: null, updated_at: "x" },
+  ],
 }));
 
 const { addNote, deleteNote, loadPanel, moveApplications } = await import("./quadro-rh");
@@ -131,6 +135,7 @@ describe("loadPanel", () => {
     expect(audit).toHaveBeenCalledWith("u-rh", "application.view", ID1);
     expect(p?.notes[0]).toMatchObject({ author_name: "RH Teste", mine: true });
     expect(p?.canDeleteAnyNote).toBe(false);
+    expect(p?.evaluations[0]).toMatchObject({ evaluator_name: null, mine: false });
     // Caminhos do Storage não vão para o navegador.
     expect(p?.application).toEqual({ id: ID1, has_video_file: true });
   });

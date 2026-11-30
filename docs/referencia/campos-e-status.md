@@ -64,9 +64,10 @@ limite de envios também duram 30 dias.
 ## Acesso
 
 - **Candidato (anon):** nenhum acesso ao banco. O envio passa pelo servidor, que valida e grava.
-- **RH:** lê inscrições, histórico e arquivos; muda só `status` e `test_score`; escreve anotações
-  (`application_notes`) e apaga só as próprias.
-- **Admin:** tudo do RH, mais apagar qualquer anotação, excluir inscrições, ver a equipe e a auditoria, e editar processos.
+- **RH:** lê inscrições, histórico, arquivos, critérios e avaliações; muda só `status` e `test_score`; escreve
+  anotações (`application_notes`) e avaliações (`application_evaluations`) e altera ou apaga só as próprias.
+- **Admin:** tudo do RH, mais apagar qualquer anotação ou avaliação, excluir inscrições, ver a equipe e a auditoria,
+  editar processos e criar ou editar critérios (`evaluation_criteria`; não há exclusão, só desativar).
 - **Equipe:** só por convite feito no servidor. Cadastro público desligado (`enable_signup: false`).
 
 ## Quadro do RH e funil
@@ -78,3 +79,18 @@ passou pelos testes. Lista de espera conta como Entrevista final; Não seleciona
 
 As anotações do RH são apagadas junto com a inscrição (retenção de 30 dias). Como o candidato pode pedir acesso
 aos próprios dados (LGPD, art. 18), elas tratam só do desempenho no processo.
+
+## Avaliações e notas da Mindsight
+
+Cada pessoa do RH avalia o candidato uma vez por etapa (`sallo_experience`, `painel`, `entrevista_final`), dando
+de 1 a 5 em cada critério ativo da etapa, com comentário opcional. As notas ficam em `scores` (jsonb, chave =
+id do critério); um gatilho no banco recusa critério de outra etapa ou nota fora de 1 a 5.
+`public.evaluation_average(applications)` dá a média geral, mostrada no card do quadro. Os critérios iniciais
+são sugestões e o admin edita em `/admin/criterios`.
+
+A nota dos testes online (`test_score`, 0 a 100) vem da planilha exportada da Mindsight, em `/admin/importar`.
+O arquivo é lido no navegador e só os pares e-mail + nota vão ao servidor, que grava por
+`public.import_test_scores` (security invoker, respeita a RLS) apenas em inscrições da turma escolhida. Aceita
+escalas 0 a 100, 0 a 10 e 0 a 1. A planilha não é guardada.
+
+Avaliações são apagadas junto com a inscrição, como as anotações.

@@ -11,6 +11,7 @@ import { StatusBadge } from "@/components/admin/status-badge";
 import { ScoreForm } from "@/components/admin/application-actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Evaluations } from "./evaluations";
 
 const OUT: ApplicationStatus[] = ["nao_selecionada", "desistiu", "lista_de_espera"];
 
@@ -130,6 +131,7 @@ export function CandidatePanel({
             <Box title="Testes online (Mindsight)">
               <ScoreForm key={`${a.id}-${a.test_score}`} id={a.id} score={a.test_score} />
             </Box>
+            <Evaluations data={data} onChange={() => setVersion((v) => v + 1)} />
             <Box title="Currículo e vídeo">
               <div className="flex flex-wrap gap-2">
                 <FileLink href={`/admin/inscricoes/${a.id}/arquivo/curriculo`}>Abrir currículo (PDF)</FileLink>

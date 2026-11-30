@@ -381,6 +381,13 @@ function Card({
         {a.age !== null && a.age < 18 && (
           <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">Menor de idade</span>
         )}
+        {a.evaluation_average !== null && (
+          <span className="bg-accent text-accent-foreground rounded-full px-2 py-0.5 font-semibold">
+            <span aria-hidden="true">★ </span>
+            <span className="sr-only">Média das avaliações </span>
+            {String(a.evaluation_average).replace(".", ",")}
+          </span>
+        )}
         {a.test_score !== null && (
           <span className="bg-primary text-primary-foreground rounded-full px-2 py-0.5">
             Mindsight {String(a.test_score).replace(".", ",")}
