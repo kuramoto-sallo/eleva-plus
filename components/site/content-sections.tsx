@@ -1,21 +1,9 @@
 import Image from "next/image";
-import {
-  Compass,
-  Factory,
-  GraduationCap,
-  MapPin,
-  MessagesSquare,
-  MonitorCheck,
-  Repeat,
-  Rocket,
-  Send,
-  Users,
-} from "lucide-react";
+import { Compass, GraduationCap, MapPin, Repeat, Rocket, Users } from "lucide-react";
 import { MACRO_AREAS } from "@/lib/validation/application";
 import { SITE_IMAGES } from "@/lib/site-assets";
 import { cn } from "@/lib/utils";
 import { BenefitsGallery } from "./benefits-gallery";
-import { CtaButton } from "./cta-button";
 import { Section, SectionHeading } from "./section";
 
 // Ordem e textos revisados pelo Kuramoto em 29/11/2026: 01 O Grupo Sallo, 02 O Programa (com a Jornada),
@@ -325,67 +313,4 @@ export function BeneficiosSection() {
   );
 }
 
-const STEPS = [
-  { icon: Send, title: "Inscrição", text: "Formulário neste site, com currículo e um vídeo de até 1 minuto." },
-  { icon: MonitorCheck, title: "Testes Mindsight", text: "Avaliação comportamental, cognitiva e de fit cultural." },
-  {
-    icon: Factory,
-    title: "Sallo Experience",
-    text: "Uma manhã na fábrica, com tour, conversa com a liderança e um case em grupo.",
-  },
-  { icon: MessagesSquare, title: "Painel com Gestores", text: "Entrevista final com as lideranças do Grupo e o RH." },
-] as const;
-
-/** Etapas como cartões de embarque: "Chegou a hora de decolar!". */
-export function EtapasSection() {
-  return (
-    <Section id="etapas">
-      <SectionHeading
-        id="etapas"
-        number="05"
-        eyebrow="Processo Seletivo"
-        title="Seu caminho até o ELEVE+."
-        lead="As datas de cada fase são enviadas por e-mail aos inscritos."
-      />
-
-      <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {STEPS.map(({ icon: Icon, title, text }, i) => {
-          const last = i === STEPS.length - 1;
-          return (
-            <li key={title} className="bg-card flex flex-col overflow-hidden rounded-3xl border">
-              <div
-                className={cn(
-                  "flex items-center justify-between px-5 py-4 text-xs font-semibold tracking-[0.2em] uppercase",
-                  last ? "bg-brand-strong text-brand-foreground" : "bg-primary text-primary-foreground",
-                )}
-              >
-                <span>Etapa</span>
-                <span className={cn("font-display text-2xl tracking-normal", !last && "text-brand")}>
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-              </div>
-              <div className="flex flex-1 flex-col gap-3 p-5">
-                <span className="bg-accent text-brand-strong inline-flex size-11 items-center justify-center rounded-xl">
-                  <Icon aria-hidden="true" className="size-5" />
-                </span>
-                <h3 className="font-display text-primary text-base leading-snug">{title}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">{text}</p>
-              </div>
-              <div
-                aria-hidden="true"
-                className="text-muted-foreground flex justify-between border-t-2 border-dashed px-5 py-3 text-xs"
-              >
-                <span>ELEVE+</span>
-                <span>{last ? "Decolagem" : `Próxima: ${String(i + 2).padStart(2, "0")}`}</span>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-
-      <div className="mt-12 flex justify-center">
-        <CtaButton variant="navy">Inscreva-se agora</CtaButton>
-      </div>
-    </Section>
-  );
-}
+export { EtapasRota as EtapasSection } from "./etapas-rota";
