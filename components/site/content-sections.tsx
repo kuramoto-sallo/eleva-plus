@@ -14,7 +14,7 @@ import {
 import { MACRO_AREAS } from "@/lib/validation/application";
 import { SITE_IMAGES } from "@/lib/site-assets";
 import { cn } from "@/lib/utils";
-import { BenefitsCarousel } from "./benefits-carousel";
+import { BenefitsGallery } from "./benefits-gallery";
 import { CtaButton } from "./cta-button";
 import { Section, SectionHeading } from "./section";
 
@@ -320,7 +320,7 @@ export function BeneficiosSection() {
         title="Benefícios para acompanhar sua jornada."
         lead="Confira os benefícios oferecidos pelo Programa ELEVE+."
       />
-      <BenefitsCarousel />
+      <BenefitsGallery />
     </Section>
   );
 }
