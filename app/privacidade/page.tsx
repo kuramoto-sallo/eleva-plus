@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 // Texto aprovado pelo jurídico em 27/11/2026 (Claude Doc "ELEVE+ — Política de Privacidade").
+// Versão 30/11/2026 (data de nascimento no lugar da caixa "16 anos ou mais"): RASCUNHO, aguardando o jurídico.
 // Qualquer mudança aqui exige nova aprovação e nova CONSENT_VERSION (lib/validation/application.ts):
 // a versão aceita fica gravada em cada inscrição.
 
@@ -20,7 +21,9 @@ const TRANSFER_TEXT =
   "Vercel, Resend e Cloudflare ficam fora do Brasil. Isso é uma transferência internacional de dados (LGPD, art. 33), " +
   "feita com as cláusulas-padrão contratuais aprovadas pela ANPD. Não compartilhamos seus dados com outras empresas, " +
   "a não ser por ordem legal ou judicial.";
-const MINORS_TEXT = "A inscrição é aberta a partir de 16 anos.";
+const MINORS_TEXT =
+  "A inscrição é aberta a partir de 16 anos, conferidos pela data de nascimento. Se você tiver menos de 18 anos e for " +
+  "aprovado, o termo de compromisso do estágio também é assinado pelo seu responsável legal.";
 
 const versionLabel = CONSENT_VERSION.split("-").reverse().join("/");
 
@@ -37,14 +40,11 @@ function Mail({ to }: { to: string }) {
 }
 
 const DATA_ROWS = [
-  ["Dados pessoais", "Nome completo, e-mail, telefone/WhatsApp com DDD, cidade e estado"],
+  ["Dados pessoais", "Nome completo, data de nascimento, e-mail, telefone/WhatsApp com DDD, cidade e estado"],
   ["Formação", "Instituição de ensino, curso, semestre atual e previsão de conclusão (mês e ano)"],
   ["Interesses", "Área de interesse, turno disponível (manhã ou tarde) e perfil do LinkedIn (opcional)"],
   ["Arquivos", "Currículo em PDF e vídeo de até 1 minuto, enviado como arquivo ou como link do YouTube"],
-  [
-    "Registro do aceite",
-    "Confirmação de que você tem 16 anos ou mais, data e hora do aceite desta política e a versão do texto aceito",
-  ],
+  ["Registro do aceite", "Data e hora do aceite desta política e a versão do texto aceito"],
   [
     "Dados técnicos",
     "Endereço IP, guardado só de forma irreversível (hash) para limitar envios repetidos, e a verificação anti-robô da Cloudflare",
@@ -142,6 +142,11 @@ export default function PrivacyPage() {
           </p>
           <ul className="list-disc space-y-1 pl-6">
             <li>Avaliar sua inscrição, currículo e vídeo nas fases do processo.</li>
+            <li>
+              Confirmar a idade mínima de 16 anos exigida pela Lei do Estágio (Lei 11.788/2008) e, se você tiver menos
+              de 18 anos, preparar o termo de compromisso com o seu responsável legal. A data de nascimento não é usada
+              para avaliar nem classificar candidatos.
+            </li>
             <li>
               Falar com você por e-mail ou telefone sobre cada fase (testes online, Sallo Experience, painel, entrevista
               final e resultado).

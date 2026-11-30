@@ -86,7 +86,7 @@ const data = {
   interestArea: "gestao",
   availability: "tarde",
   linkedinUrl: "",
-  ageConfirmed: true,
+  birthDate: "2004-05-10",
   consent: true,
   videoMode: "upload",
 };

@@ -12,6 +12,7 @@ aprovada pelo jurídico em 26/11/2026.
 | Etapa             | Campo                     | Coluna                                | Regra                                                                     |
 | ----------------- | ------------------------- | ------------------------------------- | ------------------------------------------------------------------------- |
 | 1. Dados pessoais | Nome completo             | `full_name`                           | 3 a 120 caracteres                                                        |
+|                   | Data de nascimento        | `birth_date`                          | 16 anos ou mais na data do envio; entre 1930 e 2012 (desde 30/11/2026)    |
 |                   | E-mail                    | `email`                               | minúsculas, até 254; um por processo                                      |
 |                   | Telefone/WhatsApp com DDD | `phone`                               | só dígitos, DDD + 8 ou 9 dígitos (`lib/validation/phone.ts`)              |
 |                   | Cidade                    | `city`                                | 2 a 80 caracteres                                                         |
@@ -19,13 +20,18 @@ aprovada pelo jurídico em 26/11/2026.
 | 2. Formação       | Instituição de ensino     | `institution`                         | 2 a 120 caracteres                                                        |
 |                   | Curso                     | `course`                              | texto livre, 2 a 120 caracteres                                           |
 |                   | Semestre/período atual    | `semester`                            | 1 a 10                                                                    |
-|                   | Previsão de conclusão     | `graduation_month`, `graduation_year` | a partir de dez/2027                                                      |
+|                   | Previsão de conclusão     | `graduation_month`, `graduation_year` | de dez/2027 a dez/2028 (limite final desde 30/11/2026)                    |
 | 3. Interesses     | Área de interesse         | `interest_area`                       | uma macroárea: Operações, Produto, Mercado, Gestão                        |
 |                   | Disponibilidade           | `availability`                        | Manhã ou Tarde (turno fixo de 6 h)                                        |
 |                   | LinkedIn (opcional)       | `linkedin_url`                        | começa com `https://linkedin.com/` ou `https://www.linkedin.com/`         |
 |                   | Currículo                 | `resume_path`                         | PDF até 10 MB, bucket privado `candidate-files`                           |
 | 4. Vídeo e envio  | Vídeo de até 1 minuto     | `video_path` ou `video_url`           | upload MP4/MOV/WebM até 50 MB, ou link do YouTube; exatamente um dos dois |
 |                   | Aceite da política        | `consent_version`, `consent_at`       | versão do texto e momento do aceite                                       |
+
+**Data de nascimento** (incluída em 30/11/2026, a pedido do RH): confirma a idade mínima do estágio (Lei
+11.788/2008) e indica quem é menor de 18 anos, caso em que o termo de compromisso é assinado também pelo responsável.
+Substitui a caixa "Tenho 16 anos ou mais". Não serve para avaliar nem classificar candidatos. Inscrições gravadas
+antes da mudança podem estar sem data (regra `NOT VALID` no banco); o painel mostra "Não informada".
 
 Subáreas por macroárea (só texto de apoio no formulário): Operações (PPCP, Produção, Engenharia de
 Processos, Qualidade, Logística); Produto (Estilo, Modelagem, Desenvolvimento, Suprimentos, Pilotagem); Mercado

@@ -1,7 +1,7 @@
 -- Regras de acesso das inscrições (CLAUDE.md, regras de segurança 1 a 3).
 -- Rode com: npx supabase test db
 begin;
-select plan(31);
+select plan(34);
 
 -- ---------------------------------------------------------------------------
 -- Dados fictícios (como postgres, que ignora a RLS)
@@ -21,12 +21,12 @@ insert into public.selection_processes (id, name, opens_at, closes_at) values
 insert into public.applications (
   id, process_id, full_name, email, phone, city, state, institution, course, semester,
   graduation_month, graduation_year, interest_area, availability, resume_path, video_url,
-  consent_version, consent_at
+  consent_version, consent_at, birth_date
 ) values (
   '00000000-0000-0000-0000-00000000aa01', '00000000-0000-0000-0000-0000000000f1',
   'Ana Fictícia', 'ana@teste.local', '62999999999', 'Goiânia', 'GO', 'UFG', 'Administração', 5,
   12, 2028, 'gestao', 'manha', 'aa01/curriculo.pdf', 'https://youtu.be/abc',
-  'v1', now()
+  'v1', now(), date '2004-05-10'
 );
 
 -- ---------------------------------------------------------------------------
@@ -42,9 +42,9 @@ select is(
 select throws_ok(
   $$ insert into public.applications (process_id, full_name, email, phone, city, state, institution,
        course, semester, graduation_month, graduation_year, interest_area, availability, resume_path,
-       consent_version, consent_at)
+       consent_version, consent_at, birth_date)
      values ('00000000-0000-0000-0000-0000000000f1', 'Sem Video', 'semvideo@teste.local', '62999999999',
-       'Goiânia', 'GO', 'UFG', 'Direito', 3, 12, 2028, 'mercado', 'tarde', 'x/cv.pdf', 'v1', now()) $$,
+       'Goiânia', 'GO', 'UFG', 'Direito', 3, 12, 2028, 'mercado', 'tarde', 'x/cv.pdf', 'v1', now(), date '2004-05-10') $$,
   '23514',
   null,
   'vídeo é obrigatório (upload ou link)'
@@ -53,10 +53,10 @@ select throws_ok(
 select throws_ok(
   $$ insert into public.applications (process_id, full_name, email, phone, city, state, institution,
        course, semester, graduation_month, graduation_year, interest_area, availability, resume_path,
-       video_url, consent_version, consent_at)
+       video_url, consent_version, consent_at, birth_date)
      values ('00000000-0000-0000-0000-0000000000f1', 'Formatura Cedo', 'cedo@teste.local', '62999999999',
        'Goiânia', 'GO', 'UFG', 'Direito', 9, 6, 2027, 'mercado', 'tarde', 'x/cv.pdf',
-       'https://youtu.be/x', 'v1', now()) $$,
+       'https://youtu.be/x', 'v1', now(), date '2004-05-10') $$,
   '23514',
   null,
   'formatura antes de dez/2027 é recusada'
@@ -65,10 +65,46 @@ select throws_ok(
 select throws_ok(
   $$ insert into public.applications (process_id, full_name, email, phone, city, state, institution,
        course, semester, graduation_month, graduation_year, interest_area, availability, resume_path,
-       video_url, consent_version, consent_at)
+       video_url, consent_version, consent_at, birth_date)
+     values ('00000000-0000-0000-0000-0000000000f1', 'Formatura Tarde', 'tarde@teste.local', '62999999999',
+       'Goiânia', 'GO', 'UFG', 'Direito', 3, 1, 2029, 'mercado', 'tarde', 'x/cv.pdf',
+       'https://youtu.be/x', 'v1', now(), date '2004-05-10') $$,
+  '23514',
+  null,
+  'formatura depois de dez/2028 é recusada'
+);
+
+select throws_ok(
+  $$ insert into public.applications (process_id, full_name, email, phone, city, state, institution,
+       course, semester, graduation_month, graduation_year, interest_area, availability, resume_path,
+       video_url, consent_version, consent_at, birth_date)
+     values ('00000000-0000-0000-0000-0000000000f1', 'Sem Nascimento', 'semnasc@teste.local', '62999999999',
+       'Goiânia', 'GO', 'UFG', 'Direito', 3, 12, 2028, 'mercado', 'tarde', 'x/cv.pdf',
+       'https://youtu.be/x', 'v1', now(), null) $$,
+  '23514',
+  null,
+  'data de nascimento é obrigatória'
+);
+
+select throws_ok(
+  $$ insert into public.applications (process_id, full_name, email, phone, city, state, institution,
+       course, semester, graduation_month, graduation_year, interest_area, availability, resume_path,
+       video_url, consent_version, consent_at, birth_date)
+     values ('00000000-0000-0000-0000-0000000000f1', 'Nascimento Errado', 'errado@teste.local', '62999999999',
+       'Goiânia', 'GO', 'UFG', 'Direito', 3, 12, 2028, 'mercado', 'tarde', 'x/cv.pdf',
+       'https://youtu.be/x', 'v1', now(), date '2020-01-01') $$,
+  '23514',
+  null,
+  'data de nascimento fora da faixa é recusada'
+);
+
+select throws_ok(
+  $$ insert into public.applications (process_id, full_name, email, phone, city, state, institution,
+       course, semester, graduation_month, graduation_year, interest_area, availability, resume_path,
+       video_url, consent_version, consent_at, birth_date)
      values ('00000000-0000-0000-0000-0000000000f1', 'Ana Repetida', 'ana@teste.local', '62999999999',
        'Goiânia', 'GO', 'UFG', 'Direito', 3, 12, 2028, 'mercado', 'tarde', 'x/cv.pdf',
-       'https://youtu.be/x', 'v1', now()) $$,
+       'https://youtu.be/x', 'v1', now(), date '2004-05-10') $$,
   '23505',
   null,
   'um e-mail só se inscreve uma vez por processo'
@@ -77,10 +113,10 @@ select throws_ok(
 select throws_ok(
   $$ insert into public.applications (process_id, full_name, email, phone, city, state, institution,
        course, semester, graduation_month, graduation_year, interest_area, availability, resume_path,
-       video_url, consent_version, consent_at, status)
+       video_url, consent_version, consent_at, birth_date, status)
      values ('00000000-0000-0000-0000-0000000000f1', 'Pulando Fila', 'fila@teste.local', '62999999999',
        'Goiânia', 'GO', 'UFG', 'Direito', 3, 12, 2028, 'mercado', 'tarde', 'x/cv.pdf',
-       'https://youtu.be/x', 'v1', now(), 'aprovada') $$,
+       'https://youtu.be/x', 'v1', now(), date '2004-05-10', 'aprovada') $$,
   '23514',
   null,
   'inscrição nova não pode nascer aprovada'
@@ -96,10 +132,10 @@ select throws_ok($$ select * from public.applications $$, '42501', null, 'anon n
 select throws_ok(
   $$ insert into public.applications (process_id, full_name, email, phone, city, state, institution,
        course, semester, graduation_month, graduation_year, interest_area, availability, resume_path,
-       video_url, consent_version, consent_at)
+       video_url, consent_version, consent_at, birth_date)
      values ('00000000-0000-0000-0000-0000000000f1', 'Direto', 'direto@teste.local', '62999999999',
        'Goiânia', 'GO', 'UFG', 'Direito', 3, 12, 2028, 'mercado', 'tarde', 'x/cv.pdf',
-       'https://youtu.be/x', 'v1', now()) $$,
+       'https://youtu.be/x', 'v1', now(), date '2004-05-10') $$,
   '42501', null, 'anon não insere direto no banco (só pelo servidor)'
 );
 select throws_ok($$ select * from public.staff_members $$, '42501', null, 'anon não lê a equipe');

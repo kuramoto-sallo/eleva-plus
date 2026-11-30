@@ -8,11 +8,11 @@ insert into public.selection_processes (id, name, opens_at, closes_at) values
 insert into public.applications (
   id, process_id, full_name, email, phone, city, state, institution, course, semester,
   graduation_month, graduation_year, interest_area, availability, resume_path, video_url,
-  consent_version, consent_at
+  consent_version, consent_at, birth_date
 ) values
   ('00000000-0000-0000-0000-00000000ff01', '00000000-0000-0000-0000-0000000000f0',
    'Com Inscrição', 'com@teste.local', '62999999999', 'Goiânia', 'GO', 'UFG', 'Economia', 5,
-   12, 2028, 'gestao', 'tarde', 'f0/ff01/curriculo.pdf', 'https://youtu.be/x', 'v1', now());
+   12, 2028, 'gestao', 'tarde', 'f0/ff01/curriculo.pdf', 'https://youtu.be/x', 'v1', now(), date '2004-05-10');
 
 insert into storage.objects (bucket_id, name, created_at) values
   ('candidate-files', '00000000-0000-0000-0000-0000000000f0/00000000-0000-0000-0000-00000000ff01/curriculo.pdf', now() - interval '3 days'),

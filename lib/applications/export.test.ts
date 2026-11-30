@@ -5,6 +5,7 @@ const row: ExportRow = {
   id: "00000000-0000-0000-0000-000000000001",
   created_at: "2026-12-01T13:30:00Z",
   full_name: '=HIPERLINK("http://mal")',
+  birth_date: "2004-05-10",
   email: "ana@teste.local",
   phone: "62999998888",
   city: "Goiânia",
@@ -37,9 +38,17 @@ describe("applicationsCsv", () => {
 
   it("formata data, telefone, rótulos e nota para o Excel em pt-BR", () => {
     expect(line).toContain('"01/12/2026, 10:30"');
+    expect(line).toContain('"10/05/2004"');
     expect(line).toContain('"(62) 99999-8888"');
     expect(line).toContain('"12/2028";"Gestão";"Tarde"');
     expect(line).toContain('"Arquivo enviado (ver no sistema)";"Painel";"87,5"');
+  });
+
+  it("deixa a data de nascimento vazia em inscrições antigas, sem ela", () => {
+    const old = applicationsCsv([{ ...row, birth_date: null }])
+      .replace(/^\uFEFF/, "")
+      .split("\r\n")[1];
+    expect(old).toContain(`"'=HIPERLINK(""http://mal"")";"";"ana@teste.local"`);
   });
 
   it("não exporta o caminho do arquivo", () => {

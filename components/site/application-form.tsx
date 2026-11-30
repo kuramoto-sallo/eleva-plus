@@ -19,6 +19,7 @@ import {
   type ApplicationInput,
 } from "@/lib/validation/application";
 import { formatPhoneInput } from "@/lib/validation/phone";
+import { BIRTH_DATE_MAX, BIRTH_DATE_MIN } from "@/lib/validation/birth-date";
 import { Choice, ChoiceGroup, Field, fieldBase } from "./form-fields";
 import { Turnstile, type TurnstileHandle } from "./turnstile";
 import { submitApplication } from "@/lib/applications/submit-client";
@@ -34,14 +35,15 @@ type Stage = keyof typeof STAGE_LABELS;
 type StepField = FieldPath<ApplicationInput> | "resume" | "videoFile";
 
 const STEPS: { title: string; fields: StepField[] }[] = [
-  { title: "Dados pessoais", fields: ["fullName", "email", "phone", "city", "state"] },
+  { title: "Dados pessoais", fields: ["fullName", "birthDate", "email", "phone", "city", "state"] },
   { title: "Formação", fields: ["institution", "course", "semester", "graduationMonth", "graduationYear"] },
   { title: "Interesses e currículo", fields: ["interestArea", "availability", "linkedinUrl", "resume"] },
-  { title: "Vídeo e envio", fields: ["videoMode", "videoUrl", "videoFile", "ageConfirmed", "consent"] },
+  { title: "Vídeo e envio", fields: ["videoMode", "videoUrl", "videoFile", "consent"] },
 ];
 
 const FIELD_LABELS: Record<StepField, string> = {
   fullName: "Nome completo",
+  birthDate: "Data de nascimento",
   email: "E-mail",
   phone: "Telefone/WhatsApp",
   city: "Cidade",
@@ -58,7 +60,6 @@ const FIELD_LABELS: Record<StepField, string> = {
   videoMode: "Vídeo",
   videoUrl: "Link do vídeo",
   videoFile: "Arquivo do vídeo",
-  ageConfirmed: "Idade mínima",
   consent: "Política de Privacidade",
 };
 
@@ -102,6 +103,7 @@ export function ApplicationForm({ turnstileSiteKey }: { turnstileSiteKey: string
     shouldFocusError: false,
     defaultValues: {
       fullName: "",
+      birthDate: "",
       email: "",
       phone: "",
       city: "",
@@ -299,8 +301,21 @@ export function ApplicationForm({ turnstileSiteKey }: { turnstileSiteKey: string
 
         {step === 0 && (
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field id="fullName" label="Nome completo" required error={err("fullName")} className="sm:col-span-2">
+            <Field id="fullName" label="Nome completo" required error={err("fullName")}>
               {(a) => <input {...a} {...register("fullName")} autoComplete="name" className={fieldBase} />}
+            </Field>
+            <Field id="birthDate" label="Data de nascimento" required error={err("birthDate")}>
+              {(a) => (
+                <input
+                  {...a}
+                  {...register("birthDate")}
+                  type="date"
+                  min={BIRTH_DATE_MIN}
+                  max={BIRTH_DATE_MAX}
+                  autoComplete="bday"
+                  className={fieldBase}
+                />
+              )}
             </Field>
             <Field id="email" label="E-mail" required error={err("email")}>
               {(a) => (
@@ -401,7 +416,7 @@ export function ApplicationForm({ turnstileSiteKey }: { turnstileSiteKey: string
                 <span className="sr-only">(obrigatório)</span>
               </legend>
               <p className="text-muted-foreground -mt-1 text-sm" id="graduation-dica">
-                O programa dura 12 meses, por isso a formatura precisa ser a partir de dezembro de 2027.
+                O programa dura 12 meses, por isso a formatura precisa ser entre dezembro de 2027 e dezembro de 2028.
               </p>
               <div className="grid grid-cols-2 gap-4">
                 <Field id="graduationMonth" label="Mês" required error={err("graduationMonth")}>
@@ -560,27 +575,6 @@ export function ApplicationForm({ turnstileSiteKey }: { turnstileSiteKey: string
             )}
 
             <div className="flex flex-col gap-3">
-              <Choice
-                {...register("ageConfirmed")}
-                id="ageConfirmed"
-                type="checkbox"
-                aria-invalid={err("ageConfirmed") ? true : undefined}
-                aria-describedby={err("ageConfirmed") ? "ageConfirmed-erro" : undefined}
-                label={
-                  <>
-                    Tenho 16 anos ou mais.{" "}
-                    <span aria-hidden="true" className="text-destructive">
-                      *
-                    </span>
-                    <span className="sr-only">(obrigatório)</span>
-                  </>
-                }
-              />
-              {err("ageConfirmed") && (
-                <p id="ageConfirmed-erro" className="text-destructive text-sm font-medium">
-                  {err("ageConfirmed")}
-                </p>
-              )}
               <Choice
                 {...register("consent")}
                 id="consent"
