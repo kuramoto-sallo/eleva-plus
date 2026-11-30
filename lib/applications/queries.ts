@@ -1,7 +1,9 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { ApplicationFilters } from "./filters";
-import { PAGE_SIZE } from "./filters";
+import { adultCutoff, PAGE_SIZE } from "./filters";
+import { todayInSaoPaulo } from "@/lib/validation/birth-date";
 import type { ApplicationStatus } from "./status";
 
 // Leituras da área do RH. Sempre com o cliente do usuário: a RLS só libera quem é da equipe.
@@ -61,13 +63,28 @@ export async function listProcesses(): Promise<Process[]> {
   return (data ?? []) as Process[];
 }
 
-type Filterable<Q> = { eq(column: string, value: string): Q; or(filters: string): Q };
+type Filterable<Q> = {
+  eq(column: string, value: string | number): Q;
+  gt(column: string, value: string): Q;
+  lte(column: string, value: string | number): Q;
+  gte(column: string, value: string | number): Q;
+  or(filters: string): Q;
+};
 
 function applyFilters<Q extends Filterable<Q>>(query: Q, f: ApplicationFilters): Q {
   let q = query;
   if (f.processId) q = q.eq("process_id", f.processId);
   if (f.status) q = q.eq("status", f.status);
   if (f.area) q = q.eq("interest_area", f.area);
+  if (f.shift) q = q.eq("availability", f.shift);
+  if (f.age) {
+    // Sem data de nascimento (inscrições antigas) não entra em nenhum dos dois grupos.
+    const cutoff = adultCutoff(todayInSaoPaulo());
+    q = f.age === "menor" ? q.gt("birth_date", cutoff) : q.lte("birth_date", cutoff);
+  }
+  if (f.graduation === "2027") q = q.eq("graduation_year", 2027);
+  if (f.graduation === "2028-1") q = q.eq("graduation_year", 2028).lte("graduation_month", 6);
+  if (f.graduation === "2028-2") q = q.eq("graduation_year", 2028).gte("graduation_month", 7);
   // sanitizeSearch já tirou vírgulas, parênteses e curingas: não dá para injetar filtro.
   if (f.search) q = q.or(`full_name.ilike.%${f.search}%,email.ilike.%${f.search}%,course.ilike.%${f.search}%`);
   return q;
@@ -102,6 +119,56 @@ export async function listAllApplications(f: ApplicationFilters): Promise<Applic
   }
 }
 
+export type BoardItem = {
+  id: string;
+  full_name: string;
+  course: string;
+  institution: string;
+  interest_area: string;
+  availability: string;
+  birth_date: string | null;
+  status: ApplicationStatus;
+  test_score: number | null;
+  furthest_stage: number;
+};
+
+// furthest_stage é um campo calculado (função public.furthest_stage), lido como coluna.
+const BOARD_COLUMNS =
+  "id, full_name, course, institution, interest_area, availability, birth_date, status, test_score, furthest_stage";
+
+/**
+ * Inscrições do quadro (uma turma), em lotes de 1000. O filtro de status não vale aqui: o quadro
+ * mostra todas as etapas. Só colunas leves; o resto vem ao abrir o painel do candidato.
+ */
+export async function listBoard(f: ApplicationFilters): Promise<BoardItem[]> {
+  const supabase = await createClient();
+  const rows: BoardItem[] = [];
+  const BATCH = 1000;
+  for (let from = 0; ; from += BATCH) {
+    const query = supabase.from("applications").select(BOARD_COLUMNS);
+    const { data, error } = await applyFilters(query, { ...f, status: undefined, page: 1 })
+      .order("created_at")
+      .order("id")
+      .range(from, from + BATCH - 1);
+    if (error) throw new Error(`quadro: ${error.code}`);
+    rows.push(...((data ?? []) as unknown as BoardItem[]));
+    if (!data || data.length < BATCH) return rows;
+  }
+}
+
+export type NoteItem = { id: number; author_id: string | null; body: string; created_at: string };
+
+export async function listNotes(applicationId: string): Promise<NoteItem[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("application_notes")
+    .select("id, author_id, body, created_at")
+    .eq("application_id", applicationId)
+    .order("created_at");
+  if (error) throw new Error(`notas: ${error.code}`);
+  return (data ?? []) as NoteItem[];
+}
+
 export async function getApplication(id: string) {
   const supabase = await createClient();
   const [{ data, error }, { data: history }] = await Promise.all([
@@ -118,4 +185,14 @@ export async function getApplication(id: string) {
     application: data as unknown as ApplicationDetail,
     history: (history ?? []) as StatusHistoryItem[],
   };
+}
+
+/**
+ * Nomes da equipe para o histórico e as notas. O RH não lê staff_members dos colegas (RLS), então
+ * usa a chave secreta: só chame depois de authorize/requireStaff. Devolve só id → nome.
+ */
+export async function staffNames(ids: string[]) {
+  if (ids.length === 0) return new Map<string, string>();
+  const { data } = await createAdminClient().from("staff_members").select("user_id, full_name").in("user_id", ids);
+  return new Map((data ?? []).map((m) => [m.user_id as string, m.full_name as string]));
 }

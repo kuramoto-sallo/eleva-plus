@@ -71,8 +71,8 @@ where email = 'email-do-admin@sallo.com.br';
 
 ## Papéis
 
-- **RH:** vê inscrições e arquivos, muda status e nota, exporta CSV.
+- **RH:** vê inscrições e arquivos, muda status e nota (sozinho ou em grupo), escreve anotações, exporta CSV.
 - **Admin:** tudo do RH, mais excluir inscrições e convidar ou remover pessoas.
 
 Tudo fica no registro de auditoria (`audit_log`): quem viu cada inscrição e arquivo, exportou, mudou
-status, excluiu, convidou ou removeu.
+status, escreveu ou apagou anotação, excluiu, convidou ou removeu.
