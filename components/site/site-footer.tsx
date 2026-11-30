@@ -1,6 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Building2, ClipboardCheck, Heart, Mail, MapPin, MessageCircle, Target, Users } from "lucide-react";
+import {
+  Building2,
+  ChevronDown,
+  ClipboardCheck,
+  Heart,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Target,
+  Users,
+} from "lucide-react";
 import { SITE_IMAGES } from "@/lib/site-assets";
 
 const VALUES = [
@@ -34,7 +44,31 @@ export function SiteFooter() {
       <div className="border-ink-border border-b">
         <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8">
           <h2 className="font-display text-brand text-xs tracking-[0.3em] uppercase">Nossos valores</h2>
-          <ul className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Celular (opção B de 30/11/2026): acordeão, um valor aberto por vez. */}
+          <ul className="mt-6 grid gap-2.5 sm:hidden">
+            {VALUES.map(({ icon: Icon, title, text }, i) => (
+              <li key={title}>
+                <details
+                  name="valores"
+                  open={i === 0}
+                  className="group bg-ink-card border-ink-border overflow-hidden rounded-3xl border"
+                >
+                  <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-white [&::-webkit-details-marker]:hidden">
+                    <span className="bg-brand/15 text-brand inline-flex size-10 shrink-0 items-center justify-center rounded-xl">
+                      <Icon aria-hidden="true" className="size-5" />
+                    </span>
+                    <h3 className="font-display flex-1 text-sm leading-snug">{title}</h3>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className="size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                    />
+                  </summary>
+                  <p className="text-ink-muted px-4 pb-4 pl-[4.25rem] text-sm leading-relaxed">{text}</p>
+                </details>
+              </li>
+            ))}
+          </ul>
+          <ul className="mt-10 grid gap-10 max-sm:hidden sm:grid-cols-2 lg:grid-cols-4">
             {VALUES.map(({ icon: Icon, title, text }) => (
               <li key={title}>
                 <span className="bg-brand/15 text-brand inline-flex size-11 items-center justify-center rounded-full">

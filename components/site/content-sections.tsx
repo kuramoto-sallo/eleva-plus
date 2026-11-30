@@ -3,6 +3,7 @@ import { GraduationCap, MapPin, Users } from "lucide-react";
 import { SITE_IMAGES } from "@/lib/site-assets";
 import { cn } from "@/lib/utils";
 import { BenefitsGallery } from "./benefits-gallery";
+import { BrandsStrip, CoursesList } from "./mobile-bits";
 import { Section, SectionHeading } from "./section";
 
 // Ordem e textos revisados pelo Kuramoto em 29/11/2026: 01 O Grupo Sallo, 02 O Programa (com a Jornada),
@@ -13,11 +14,13 @@ import { Section, SectionHeading } from "./section";
 
 /** Card base dos bentos. */
 function Tile({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("flex flex-col gap-3 rounded-3xl border p-6", className)}>{children}</div>;
+  return <div className={cn("flex flex-col gap-2 rounded-3xl border p-4 sm:gap-3 sm:p-6", className)}>{children}</div>;
 }
 
 function BigNumber({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <span className={cn("font-display text-3xl leading-none md:text-4xl", className)}>{children}</span>;
+  return (
+    <span className={cn("font-display text-2xl leading-none sm:text-3xl md:text-4xl", className)}>{children}</span>
+  );
 }
 
 const SALLO_BRANDS = ["Grupo Sallo", "Sallo Jeans", "Sallo Junior", "Balada Jeans", "Sallo Têxtil"] as const;
@@ -32,12 +35,12 @@ export function SalloSection() {
         title="Uma história de evolução. Um futuro de oportunidades."
         dark
       />
-      <div className="mt-12 grid grid-flow-dense gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile className="bg-brand-strong border-brand-strong text-brand-foreground justify-end">
-          <BigNumber>30+</BigNumber>
+      <div className="mt-10 grid grid-flow-dense grid-cols-2 gap-3 sm:mt-12 sm:gap-4 lg:grid-cols-4">
+        <Tile className="bg-brand-strong border-brand-strong text-brand-foreground col-span-2 justify-end sm:col-span-1">
+          <BigNumber className="text-4xl sm:text-3xl">30+</BigNumber>
           <p>anos de trajetória, crescimento e inovação</p>
         </Tile>
-        <div className="relative min-h-64 overflow-hidden rounded-3xl sm:col-span-2 lg:row-span-2">
+        <div className="relative col-span-2 aspect-[16/10] overflow-hidden rounded-3xl max-sm:order-1 sm:aspect-auto sm:min-h-64 lg:row-span-2">
           <Image
             src={SITE_IMAGES.factory}
             alt="Vista aérea da fábrica do Grupo Sallo, em Aparecida de Goiânia"
@@ -52,29 +55,23 @@ export function SalloSection() {
           <BigNumber>5 mil</BigNumber>
           <p className="text-ink-muted text-sm">pontos de venda em todo o Brasil</p>
         </Tile>
-        <Tile className="bg-ink-card border-ink-border justify-end">
-          <BigNumber>30 mil m²</BigNumber>
+        <Tile className="bg-ink-card border-ink-border col-span-2 justify-end max-sm:order-2 max-sm:flex-row max-sm:items-center max-sm:gap-4 sm:col-span-1">
+          <BigNumber className="whitespace-nowrap">30 mil m²</BigNumber>
           <p className="text-ink-muted text-sm">de parque industrial</p>
         </Tile>
         <Tile className="bg-ink-card border-ink-border justify-end">
           <BigNumber>1.000+</BigNumber>
           <p className="text-ink-muted text-sm">colaboradores diretos e 3.000 indiretos</p>
         </Tile>
-        <Tile className="bg-ink-card border-ink-border sm:col-span-2">
-          <p className="text-ink-muted leading-relaxed">
+        <Tile className="bg-ink-card border-ink-border col-span-2 max-sm:order-3">
+          <p className="text-ink-muted leading-relaxed max-sm:text-sm">
             Há mais de 30 anos, o Grupo Sallo constrói uma trajetória de crescimento e inovação. Somos a maior confecção
             do Centro-Oeste, conectando moda, tecnologia e desenvolvimento humano.
           </p>
-          <ul aria-label="Empresas do Grupo Sallo" className="flex flex-wrap gap-2">
-            {SALLO_BRANDS.map((b) => (
-              <li key={b} className="border-ink-border rounded-full border px-3 py-1.5 text-sm">
-                {b}
-              </li>
-            ))}
-          </ul>
+          <BrandsStrip brands={SALLO_BRANDS} />
         </Tile>
-        <Tile className="bg-card text-primary border-transparent sm:col-span-2">
-          <p className="font-display text-lg leading-snug">
+        <Tile className="bg-card text-primary col-span-2 border-transparent max-sm:order-4">
+          <p className="font-display text-base leading-snug sm:text-lg">
             Construímos uma grande história. Agora, queremos construir o futuro com você.
           </p>
           <p className="text-muted-foreground text-sm leading-relaxed">
@@ -91,8 +88,8 @@ export function ProgramaSection() {
   return (
     <Section id="programa">
       <SectionHeading id="programa" number="02" eyebrow="O Programa" title="Seu futuro começa aqui." />
-      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-        <div className="relative min-h-72 overflow-hidden rounded-3xl sm:col-span-2 lg:col-span-3 lg:row-span-2">
+      <div className="mt-10 grid grid-cols-3 gap-3 sm:mt-12 sm:grid-cols-2 sm:gap-4 lg:grid-cols-6">
+        <div className="relative col-span-3 aspect-video overflow-hidden rounded-3xl sm:col-span-2 sm:aspect-auto sm:min-h-72 lg:col-span-3 lg:row-span-2">
           <Image
             src={SITE_IMAGES.office}
             alt="Equipe trabalhando no escritório do Grupo Sallo"
@@ -103,7 +100,7 @@ export function ProgramaSection() {
             className="object-cover"
           />
         </div>
-        <Tile className="bg-card text-muted-foreground leading-relaxed sm:col-span-2 lg:col-span-3">
+        <Tile className="bg-card text-muted-foreground col-span-3 leading-relaxed max-sm:order-1 max-sm:text-sm sm:col-span-2 lg:col-span-3">
           <p>
             O ELEVE+ é o Programa de Estágio do Grupo Sallo, criado para conectar novos talentos a experiências reais de
             aprendizado, inovação e desenvolvimento profissional.
@@ -115,17 +112,17 @@ export function ProgramaSection() {
         </Tile>
         <Tile className="bg-primary border-primary text-primary-foreground justify-end">
           <BigNumber>12</BigNumber>
-          <p className="text-sm">meses de programa</p>
+          <p className="text-xs sm:text-sm">meses de programa</p>
         </Tile>
         <Tile className="bg-brand-strong border-brand-strong text-brand-foreground justify-end">
           <BigNumber>Fev</BigNumber>
-          <p className="text-sm">início em 2027</p>
+          <p className="text-xs sm:text-sm">início em 2027</p>
         </Tile>
         <Tile className="bg-accent border-accent text-primary justify-end sm:col-span-2 lg:col-span-1">
-          <span className="text-brand-strong bg-background inline-flex size-11 items-center justify-center rounded-xl">
-            <Users aria-hidden="true" className="size-5" />
+          <span className="text-brand-strong bg-background inline-flex size-8 items-center justify-center rounded-lg sm:size-11 sm:rounded-xl">
+            <Users aria-hidden="true" className="size-4 sm:size-5" />
           </span>
-          <p className="text-sm font-medium">Mentoria mensal da liderança</p>
+          <p className="text-xs font-medium sm:text-sm">Mentoria mensal da liderança</p>
         </Tile>
       </div>
     </Section>
@@ -160,41 +157,38 @@ export function RequisitosSection() {
         title="O que você precisa para decolar?"
         lead="Confira os critérios para participar do ELEVE+."
       />
-      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Tile className="bg-primary border-primary text-primary-foreground sm:col-span-2 lg:row-span-2">
+      <div className="mt-10 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-4 lg:grid-cols-3">
+        <Tile className="bg-primary border-primary text-primary-foreground col-span-2 lg:row-span-2">
           <span className="bg-brand-strong inline-flex size-11 items-center justify-center rounded-xl">
             <GraduationCap aria-hidden="true" className="size-5" />
           </span>
           <h3 className="font-display text-lg">Cursos</h3>
           <p className="text-primary-foreground/80 text-sm">Graduação em uma destas áreas:</p>
-          <ul className="flex flex-wrap gap-2">
-            {COURSES.map((c) => (
-              <li key={c} className="rounded-full border border-white/25 px-3 py-1.5 text-sm">
-                {c}
-              </li>
-            ))}
-          </ul>
+          <CoursesList courses={COURSES} />
         </Tile>
         <Tile className="bg-accent border-accent text-primary justify-end">
           <h3 className="text-sm font-medium">Formação</h3>
-          <BigNumber className="text-2xl md:text-3xl">Dez/27 a Dez/28</BigNumber>
-          <p className="text-sm">Formatura prevista a partir de dezembro de 2027 até dezembro de 2028.</p>
+          <BigNumber className="text-lg sm:text-2xl md:text-3xl">Dez/27 a Dez/28</BigNumber>
+          <p className="text-sm max-sm:sr-only">
+            Formatura prevista a partir de dezembro de 2027 até dezembro de 2028.
+          </p>
         </Tile>
         <Tile className="bg-card justify-end">
           <h3 className="text-muted-foreground text-sm font-medium">Disponibilidade</h3>
           <BigNumber className="text-primary">
-            6h <span className="text-lg">por dia</span>
+            6h <span className="text-sm sm:text-lg">por dia</span>
           </BigNumber>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-sm max-sm:hidden">
             30 horas por semana, em turno fixo de manhã ou de tarde, compatível com as suas aulas.
           </p>
+          <p className="text-muted-foreground text-xs sm:hidden">30h por semana, manhã ou tarde.</p>
         </Tile>
-        <Tile className="bg-brand-strong border-brand-strong text-brand-foreground flex-row flex-wrap items-center gap-4 sm:col-span-2 lg:col-span-3">
+        <Tile className="bg-brand-strong border-brand-strong text-brand-foreground col-span-2 flex-row items-center gap-4 sm:flex-wrap lg:col-span-3">
           <span className="text-brand-strong inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-white">
             <MapPin aria-hidden="true" className="size-5" />
           </span>
-          <div className="min-w-56 flex-1">
-            <h3 className="font-display text-base">Localidade & Modelo de Trabalho</h3>
+          <div className="flex-1 sm:min-w-56">
+            <h3 className="font-display text-sm sm:text-base">Localidade & Modelo de Trabalho</h3>
             <p className="mt-1 text-sm">
               Estágio presencial na sede do Grupo Sallo, no Polo Empresarial Goiás, em Aparecida de Goiânia.
             </p>
@@ -220,4 +214,4 @@ export function BeneficiosSection() {
   );
 }
 
-export { EtapasRota as EtapasSection } from "./etapas-rota";
+export { EtapasSection } from "./etapas-rota";
