@@ -109,7 +109,7 @@ export function PerspectiveGallery({ items, label, className }: Props) {
             ref={(el) => {
               cards.current[i] = el;
             }}
-            className="absolute top-0 left-1/2 -ml-[min(7.5rem,23vw)] h-full w-[min(15rem,46vw)] sm:-ml-[min(7.5rem,26vw)] sm:w-[min(15rem,52vw)] will-change-transform"
+            className="absolute top-0 left-1/2 -ml-[min(7.5rem,23vw)] h-full w-[min(15rem,46vw)] will-change-transform sm:-ml-[min(7.5rem,26vw)] sm:w-[min(15rem,52vw)]"
           >
             <button
               type="button"
@@ -128,14 +128,16 @@ export function PerspectiveGallery({ items, label, className }: Props) {
                 className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent"
               />
               <span className="relative flex items-start justify-between">
-                <span className="grid size-12 place-items-center rounded-2xl bg-white/15 sm:size-16 ring-1 ring-white/25 backdrop-blur-sm">
+                <span className="grid size-12 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm sm:size-16">
                   <Icon aria-hidden="true" className="size-6 sm:size-8" strokeWidth={1.75} />
                 </span>
                 <span aria-hidden="true" className="font-display text-sm text-white/70 tabular-nums">
                   {String(i + 1).padStart(2, "0")}
                 </span>
               </span>
-              <span className="relative block text-base leading-snug font-semibold text-balance sm:text-lg">{title}</span>
+              <span className="relative block text-base leading-snug font-semibold text-balance sm:text-lg">
+                {title}
+              </span>
             </button>
           </div>
         ))}
