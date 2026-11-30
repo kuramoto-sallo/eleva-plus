@@ -1,4 +1,5 @@
 import { toCsv } from "@/lib/security/csv";
+import { formatBirthDate } from "@/lib/validation/birth-date";
 import { areaLabel, formatDateTime, formatPhone, shiftLabel } from "./labels";
 import { STATUS_LABELS, isStatus } from "./status";
 
@@ -9,6 +10,7 @@ export type ExportRow = {
   id: string;
   created_at: string;
   full_name: string;
+  birth_date: string | null;
   email: string;
   phone: string;
   city: string;
@@ -31,6 +33,7 @@ export const EXPORT_HEADERS = [
   "ID",
   "Data da inscrição",
   "Nome",
+  "Data de nascimento",
   "E-mail",
   "Telefone",
   "Cidade",
@@ -52,6 +55,7 @@ export function exportRow(a: ExportRow): unknown[] {
     a.id,
     formatDateTime(a.created_at),
     a.full_name,
+    formatBirthDate(a.birth_date) || null,
     a.email,
     formatPhone(a.phone),
     a.city,

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BIRTH_DATE_MAX, BIRTH_DATE_MIN, MIN_AGE, ageOn, parseIsoDate, todayInSaoPaulo } from "./birth-date";
 import { phoneSchema } from "./phone";
 
 // Schema do formulário de inscrição. É o mesmo no navegador e no servidor (CLAUDE.md, regra 7).
@@ -62,9 +63,10 @@ export const MONTHS = [
   "Dezembro",
 ] as const;
 
-/** Formatura a partir de dez/2027 (decisão de 26/11/2026), até 6 anos à frente. */
+/** Formatura de dez/2027 (decisão de 26/11/2026) a dez/2028 (decisão de 30/11/2026). */
 export const GRADUATION_MIN = { year: 2027, month: 12 } as const;
-export const GRADUATION_YEARS = [2027, 2028, 2029, 2030, 2031, 2032, 2033] as const;
+export const GRADUATION_MAX = { year: 2028, month: 12 } as const;
+export const GRADUATION_YEARS = [2027, 2028] as const;
 
 export const RESUME_MAX_BYTES = 10 * 1024 * 1024;
 export const RESUME_MIME_TYPES = ["application/pdf"] as const;
@@ -73,7 +75,7 @@ export const VIDEO_MAX_SECONDS = 60;
 export const VIDEO_MIME_TYPES = ["video/mp4", "video/quicktime", "video/webm"] as const;
 
 /** Versão do texto de consentimento. Mude junto com o texto da Política de Privacidade. */
-export const CONSENT_VERSION = "2026-11-27";
+export const CONSENT_VERSION = "2026-11-30";
 
 const required = (message: string) => ({ error: message });
 
@@ -106,6 +108,16 @@ export const personalSchema = z.object({
     .toLowerCase()
     .max(254, "E-mail muito longo.")
     .pipe(z.email("Informe um e-mail válido.")),
+  birthDate: z
+    .string(required("Informe sua data de nascimento."))
+    .trim()
+    .min(1, "Informe sua data de nascimento.")
+    .refine((v) => parseIsoDate(v) !== null, "Informe uma data válida.")
+    .refine((v) => v >= BIRTH_DATE_MIN && v <= BIRTH_DATE_MAX, "Confira a data de nascimento.")
+    .refine(
+      (v) => (ageOn(v, todayInSaoPaulo()) ?? 0) >= MIN_AGE,
+      `Você precisa ter ${MIN_AGE} anos ou mais para se inscrever.`,
+    ),
   phone: phoneSchema,
   city: text(2, 80, "Informe sua cidade.", "A cidade"),
   state: z.enum(UFS, required("Escolha o estado.")),
@@ -117,15 +129,18 @@ export const educationSchema = z
     course: text(2, 120, "Informe seu curso.", "O curso"),
     semester: intFromSelect("Escolha o semestre.").pipe(z.number().min(1).max(10)),
     graduationMonth: intFromSelect("Escolha o mês.").pipe(z.number().min(1).max(12)),
-    graduationYear: intFromSelect("Escolha o ano.").pipe(z.number().min(2027).max(2040)),
+    graduationYear: intFromSelect("Escolha o ano.").pipe(z.number().min(GRADUATION_MIN.year).max(GRADUATION_MAX.year)),
   })
   .refine(
-    (v) =>
-      v.graduationYear > GRADUATION_MIN.year ||
-      (v.graduationYear === GRADUATION_MIN.year && v.graduationMonth >= GRADUATION_MIN.month),
+    (v) => {
+      const ym = v.graduationYear * 100 + v.graduationMonth;
+      return (
+        ym >= GRADUATION_MIN.year * 100 + GRADUATION_MIN.month && ym <= GRADUATION_MAX.year * 100 + GRADUATION_MAX.month
+      );
+    },
     {
       path: ["graduationMonth"],
-      message: "O programa dura 12 meses: a formatura precisa ser a partir de dezembro de 2027.",
+      message: "A formatura precisa ser entre dezembro de 2027 e dezembro de 2028.",
     },
   );
 
@@ -144,7 +159,6 @@ export const interestsSchema = z.object({
 });
 
 export const consentSchema = z.object({
-  ageConfirmed: z.literal(true, required("Confirme que você tem 16 anos ou mais.")),
   consent: z.literal(true, required("Para se inscrever, aceite a Política de Privacidade.")),
 });
 

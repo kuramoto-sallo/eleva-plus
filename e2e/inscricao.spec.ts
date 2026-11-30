@@ -26,14 +26,19 @@ test("etapa 1 mostra os erros com aria-invalid e resumo", async ({ page }) => {
   await expect(page.getByText("Etapa 1 de 4")).toBeVisible();
 });
 
-test("percorre as 4 etapas e bloqueia formatura antes de dez/2027", async ({ page }) => {
+test("percorre as 4 etapas e bloqueia idade e formatura fora das regras", async ({ page }) => {
   await page.goto("/#inscricao");
   await page.locator("form").getByLabel("Nome completo").fill("Maria Teste da Silva");
+  await page.locator("form").getByLabel("Data de nascimento").fill("2012-12-31");
   await page.locator("form").getByLabel("E-mail").fill("maria.teste@example.com");
   await page.locator("form").getByLabel("Telefone/WhatsApp com DDD").fill("62999990000");
   await expect(page.locator("form").getByLabel("Telefone/WhatsApp com DDD")).toHaveValue("(62) 99999-0000");
   await page.locator("form").getByLabel("Cidade").fill("Goiânia");
   await page.locator("form").getByLabel("Estado (UF)").selectOption("GO");
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.locator("form").getByRole("alert")).toContainText("16 anos ou mais");
+
+  await page.locator("form").getByLabel("Data de nascimento").fill("2004-05-10");
   await page.getByRole("button", { name: "Continuar" }).click();
 
   await expect(page.locator("form").getByRole("heading", { name: "Formação" })).toBeFocused();
@@ -43,7 +48,8 @@ test("percorre as 4 etapas e bloqueia formatura antes de dez/2027", async ({ pag
   await page.locator("form").getByLabel("Mês").selectOption("6");
   await page.locator("form").getByLabel("Ano").selectOption("2027");
   await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(page.locator("form").getByRole("alert")).toContainText("dezembro de 2027");
+  await expect(page.locator("form").getByRole("alert")).toContainText("entre dezembro de 2027 e dezembro de 2028");
+  await expect(page.locator("form").getByLabel("Ano").locator("option:not([value=''])")).toHaveText(["2027", "2028"]);
 
   await page.locator("form").getByLabel("Mês").selectOption("12");
   await page.getByRole("button", { name: "Continuar" }).click();
@@ -67,10 +73,6 @@ test("percorre as 4 etapas e bloqueia formatura antes de dez/2027", async ({ pag
   await expect(page.locator("form").getByRole("heading", { name: "Vídeo e envio" })).toBeFocused();
   await page.locator("form").getByLabel("Link do YouTube").check();
   await page.locator("form").getByLabel("Link do vídeo no YouTube").fill("https://youtu.be/teste");
-  await page
-    .locator("form")
-    .getByLabel(/16 anos ou mais/)
-    .check();
   await page
     .locator("form")
     .getByLabel(/Li e aceito/)

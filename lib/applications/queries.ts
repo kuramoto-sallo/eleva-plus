@@ -28,6 +28,7 @@ export type ApplicationDetail = ApplicationListItem & {
   process_id: string;
   updated_at: string;
   phone: string;
+  birth_date: string | null;
   semester: number;
   graduation_month: number;
   graduation_year: number;

@@ -185,6 +185,7 @@ export async function finishApplication(input: unknown): Promise<{ ok: true } | 
     id: applicationId,
     process_id: processId,
     full_name: a.fullName,
+    birth_date: a.birthDate,
     email: a.email,
     phone: a.phone,
     city: a.city,

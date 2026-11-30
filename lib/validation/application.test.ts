@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   applicationSchema,
   checkResume,
@@ -13,6 +13,7 @@ import {
 // Dados fictícios (CLAUDE.md, LGPD).
 const valid = {
   fullName: "Maria Teste da Silva",
+  birthDate: "2004-05-10",
   email: "Maria.Teste@Example.com",
   phone: "(62) 9 9999-0000",
   city: "Goiânia",
@@ -25,7 +26,6 @@ const valid = {
   interestArea: "operacoes",
   availability: "manha",
   linkedinUrl: "",
-  ageConfirmed: true,
   consent: true,
   videoMode: "link",
   videoUrl: "https://youtu.be/abc123",
@@ -84,9 +84,38 @@ describe("applicationSchema", () => {
     expect(applicationSchema.safeParse({ ...valid, videoMode: "upload", videoUrl: undefined }).success).toBe(true);
   });
 
-  it("exige consentimento e idade mínima", () => {
+  it("exige consentimento", () => {
     expect(applicationSchema.safeParse({ ...valid, consent: false }).success).toBe(false);
-    expect(applicationSchema.safeParse({ ...valid, ageConfirmed: false }).success).toBe(false);
+  });
+
+  describe("data de nascimento", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-11-30T15:00:00Z"));
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it("aceita quem faz 16 anos hoje", () => {
+      expect(applicationSchema.safeParse({ ...valid, birthDate: "2010-11-30" }).success).toBe(true);
+    });
+    it("recusa quem ainda tem 15 anos", () => {
+      expect(applicationSchema.safeParse({ ...valid, birthDate: "2010-12-01" }).success).toBe(false);
+    });
+    it("recusa data vazia, inválida ou fora da faixa", () => {
+      for (const birthDate of ["", "2004-02-30", "30/05/2004", "1920-01-01"]) {
+        expect(applicationSchema.safeParse({ ...valid, birthDate }).success).toBe(false);
+      }
+    });
+  });
+
+  it("aceita formatura de dez/2027 a dez/2028 e recusa fora disso", () => {
+    const grad = (graduationMonth: string, graduationYear: string) =>
+      applicationSchema.safeParse({ ...valid, graduationMonth, graduationYear }).success;
+    expect(grad("12", "2027")).toBe(true);
+    expect(grad("1", "2028")).toBe(true);
+    expect(grad("12", "2028")).toBe(true);
+    expect(grad("11", "2027")).toBe(false);
+    expect(grad("1", "2029")).toBe(false);
   });
 });
 

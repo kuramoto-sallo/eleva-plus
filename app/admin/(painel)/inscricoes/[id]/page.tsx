@@ -9,6 +9,7 @@ import { getApplication } from "@/lib/applications/queries";
 import { areaLabel, formatDateTime, formatPhone, shiftLabel } from "@/lib/applications/labels";
 import { STATUS_LABELS } from "@/lib/applications/status";
 import { MONTHS } from "@/lib/validation/application";
+import { ageOn, formatBirthDate, todayInSaoPaulo } from "@/lib/validation/birth-date";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { DeleteForm, ScoreForm, StatusForm } from "@/components/admin/application-actions";
@@ -48,6 +49,7 @@ async function Application({ params }: { params: PageProps<"/admin/inscricoes/[i
   const changedBy = [...new Set(history.map((h) => h.changed_by).filter((v): v is string => !!v))];
   const [names] = await Promise.all([staffNames(changedBy), audit(staff.userId, "application.view", a.id)]);
   const month = MONTHS[a.graduation_month - 1] ?? a.graduation_month;
+  const age = a.birth_date ? ageOn(a.birth_date, todayInSaoPaulo()) : null;
 
   return (
     <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -58,6 +60,20 @@ async function Application({ params }: { params: PageProps<"/admin/inscricoes/[i
         </header>
 
         <Section title="Dados pessoais">
+          <Item label="Data de nascimento">
+            {age === null ? (
+              "Não informada"
+            ) : (
+              <>
+                {formatBirthDate(a.birth_date)} ({age} anos)
+                {age < 18 && (
+                  <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
+                    Menor de idade
+                  </span>
+                )}
+              </>
+            )}
+          </Item>
           <Item label="E-mail">
             <a href={`mailto:${a.email}`} className="underline underline-offset-4">
               {a.email}
