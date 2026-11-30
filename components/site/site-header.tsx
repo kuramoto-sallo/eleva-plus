@@ -36,7 +36,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             href="/#topo"
             id="logo-slot-header"
             aria-label="ELEVE+, início da página"
-            className="flex h-10 w-[195px] items-center max-xl:invisible"
+            className="flex h-11 w-[195px] items-center max-xl:invisible"
           />
         ) : (
           <Link href="/" className="flex min-h-11 items-center">

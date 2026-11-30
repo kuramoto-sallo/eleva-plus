@@ -101,7 +101,7 @@ export function JornadaSection() {
                   aria-label={`Mês ${m}: ${phase.title}`}
                   {...handlers(i)}
                   className={cn(
-                    "w-full rounded-xl py-2.5 text-center text-sm font-semibold transition-[opacity,transform,box-shadow] duration-300 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white",
+                    "min-h-11 w-full rounded-xl py-2.5 text-center text-sm font-semibold transition-[opacity,transform,box-shadow] duration-300 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white",
                     phase.month,
                     active !== null && active !== i && "scale-95 opacity-25",
                     active === i && "-translate-y-1 shadow-lg shadow-black/40",
@@ -114,7 +114,7 @@ export function JornadaSection() {
           )}
         </ul>
 
-        <ol className="mt-4 grid gap-4 [perspective:1200px] md:grid-cols-3">
+        <ol className="mt-4 grid gap-4 [perspective:1200px] md:grid-cols-3 md:*:min-w-0">
           {PHASES.map((phase, i) => {
             const Icon = phase.icon;
             const on = active === i;
@@ -148,7 +148,7 @@ export function JornadaSection() {
                         {phase.when}
                         <Icon aria-hidden="true" className="size-5" />
                       </span>
-                      <span className="font-display text-4xl leading-none md:text-5xl">{phase.length}</span>
+                      <span className="font-display text-4xl leading-none md:text-3xl lg:text-5xl">{phase.length}</span>
                       <span className="font-display text-lg leading-snug">{phase.title}</span>
                       <span className="text-ink-muted flex items-center gap-2 text-xs">
                         <RotateCcw aria-hidden="true" className="size-4" />

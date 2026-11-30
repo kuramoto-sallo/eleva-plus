@@ -48,7 +48,7 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:grid-cols-3 lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:grid-cols-2 lg:grid-cols-3 lg:px-8">
         <div>
           <Image src={SITE_IMAGES.salloLogo} alt="Grupo Sallo" className="h-14 w-auto" />
           <p className="font-display mt-6 text-sm">
@@ -80,7 +80,7 @@ export function SiteFooter() {
           </p>
         </address>
 
-        <div className="text-ink-muted flex flex-col items-start text-sm md:items-end">
+        <div className="text-ink-muted flex flex-col items-start text-sm lg:items-end">
           <Link href="/privacidade" className={linkClass}>
             Política de Privacidade
           </Link>

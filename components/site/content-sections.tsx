@@ -32,7 +32,7 @@ export function SalloSection() {
         title="Uma história de evolução. Um futuro de oportunidades."
         dark
       />
-      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-12 grid grid-flow-dense gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile className="bg-brand-strong border-brand-strong text-brand-foreground justify-end">
           <BigNumber>30+</BigNumber>
           <p>anos de trajetória, crescimento e inovação</p>
@@ -160,8 +160,8 @@ export function RequisitosSection() {
         title="O que você precisa para decolar?"
         lead="Confira os critérios para participar do ELEVE+."
       />
-      <div className="mt-12 grid gap-4 lg:grid-cols-3">
-        <Tile className="bg-primary border-primary text-primary-foreground lg:col-span-2 lg:row-span-2">
+      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Tile className="bg-primary border-primary text-primary-foreground sm:col-span-2 lg:row-span-2">
           <span className="bg-brand-strong inline-flex size-11 items-center justify-center rounded-xl">
             <GraduationCap aria-hidden="true" className="size-5" />
           </span>
@@ -189,7 +189,7 @@ export function RequisitosSection() {
             30 horas por semana, em turno fixo de manhã ou de tarde, compatível com as suas aulas.
           </p>
         </Tile>
-        <Tile className="bg-brand-strong border-brand-strong text-brand-foreground flex-row flex-wrap items-center gap-4 lg:col-span-3">
+        <Tile className="bg-brand-strong border-brand-strong text-brand-foreground flex-row flex-wrap items-center gap-4 sm:col-span-2 lg:col-span-3">
           <span className="text-brand-strong inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-white">
             <MapPin aria-hidden="true" className="size-5" />
           </span>

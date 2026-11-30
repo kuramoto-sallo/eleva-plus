@@ -14,6 +14,10 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     // O público principal se inscreve pelo celular.
     { name: "celular", use: { ...devices["Pixel 7"] } },
+    {
+      name: "tablet",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true },
+    },
   ],
   // Sem PLAYWRIGHT_BASE_URL, sobe o build de produção local.
   webServer: process.env.PLAYWRIGHT_BASE_URL
