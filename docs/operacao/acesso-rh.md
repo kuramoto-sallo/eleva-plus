@@ -71,8 +71,10 @@ where email = 'email-do-admin@sallo.com.br';
 
 ## Papéis
 
-- **RH:** vê inscrições e arquivos, muda status e nota (sozinho ou em grupo), escreve anotações, exporta CSV.
-- **Admin:** tudo do RH, mais excluir inscrições e convidar ou remover pessoas.
+- **RH:** vê inscrições e arquivos, muda status e nota (sozinho ou em grupo), escreve anotações, avalia candidatos
+  nas etapas Sallo Experience, Painel e Entrevista final, importa as notas da Mindsight e exporta CSV.
+- **Admin:** tudo do RH, mais excluir inscrições, convidar ou remover pessoas, editar os critérios de avaliação
+  (`/admin/criterios`) e consultar a auditoria (`/admin/auditoria`).
 
 Tudo fica no registro de auditoria (`audit_log`): quem viu cada inscrição e arquivo, exportou, mudou
-status, escreveu ou apagou anotação, excluiu, convidou ou removeu.
+status, escreveu ou apagou anotação, avaliou, importou notas, mudou critérios, excluiu, convidou ou removeu.

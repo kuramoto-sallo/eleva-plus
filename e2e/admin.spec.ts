@@ -22,6 +22,12 @@ test("lista, equipe e detalhe também exigem login", async ({ page }) => {
   await expect(page).toHaveURL(/\/admin\/login$/);
   await page.goto("/admin/equipe");
   await expect(page).toHaveURL(/\/admin\/login$/);
+  await page.goto("/admin/importar");
+  await expect(page).toHaveURL(/\/admin\/login$/);
+  await page.goto("/admin/criterios");
+  await expect(page).toHaveURL(/\/admin\/login$/);
+  await page.goto("/admin/auditoria");
+  await expect(page).toHaveURL(/\/admin\/login$/);
   await page.goto("/admin/inscricoes/6f1c2a6e-4a7b-4d2e-9a51-0f4b2b9f1c11");
   await expect(page).toHaveURL(/\/admin\/login$/);
 });

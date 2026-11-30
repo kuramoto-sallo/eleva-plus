@@ -5,6 +5,7 @@ import type { ApplicationFilters } from "./filters";
 import { adultCutoff, PAGE_SIZE } from "./filters";
 import { todayInSaoPaulo } from "@/lib/validation/birth-date";
 import type { ApplicationStatus } from "./status";
+import type { Criterion, Evaluation } from "./evaluations";
 
 // Leituras da área do RH. Sempre com o cliente do usuário: a RLS só libera quem é da equipe.
 // Quem chama já passou por requireStaff/authorize.
@@ -130,11 +131,12 @@ export type BoardItem = {
   status: ApplicationStatus;
   test_score: number | null;
   furthest_stage: number;
+  evaluation_average: number | null;
 };
 
-// furthest_stage é um campo calculado (função public.furthest_stage), lido como coluna.
+// furthest_stage e evaluation_average são campos calculados (funções no banco), lidos como colunas.
 const BOARD_COLUMNS =
-  "id, full_name, course, institution, interest_area, availability, birth_date, status, test_score, furthest_stage";
+  "id, full_name, course, institution, interest_area, availability, birth_date, status, test_score, furthest_stage, evaluation_average";
 
 /**
  * Inscrições do quadro (uma turma), em lotes de 1000. O filtro de status não vale aqui: o quadro
@@ -195,4 +197,27 @@ export async function staffNames(ids: string[]) {
   if (ids.length === 0) return new Map<string, string>();
   const { data } = await createAdminClient().from("staff_members").select("user_id, full_name").in("user_id", ids);
   return new Map((data ?? []).map((m) => [m.user_id as string, m.full_name as string]));
+}
+
+export async function listCriteria(): Promise<Criterion[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("evaluation_criteria")
+    .select("id, stage, label, description, position, active")
+    .order("stage")
+    .order("position")
+    .order("label");
+  if (error) throw new Error(`criterios: ${error.code}`);
+  return (data ?? []) as Criterion[];
+}
+
+export async function listEvaluations(applicationId: string): Promise<Evaluation[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("application_evaluations")
+    .select("id, stage, evaluator_id, scores, comment, updated_at")
+    .eq("application_id", applicationId)
+    .order("created_at");
+  if (error) throw new Error(`avaliacoes: ${error.code}`);
+  return (data ?? []) as Evaluation[];
 }

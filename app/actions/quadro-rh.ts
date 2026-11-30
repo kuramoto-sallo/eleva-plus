@@ -5,10 +5,11 @@ import { z } from "zod";
 import { authorize } from "@/lib/auth/staff";
 import { audit } from "@/lib/audit";
 import { createClient } from "@/lib/supabase/server";
-import { getApplication, listNotes, staffNames } from "@/lib/applications/queries";
+import { getApplication, listCriteria, listEvaluations, listNotes, staffNames } from "@/lib/applications/queries";
 import { applyStatusChange } from "@/lib/applications/status-change";
 import { STATUS_LABELS, STATUSES } from "@/lib/applications/status";
 import type { ApplicationDetail, NoteItem, StatusHistoryItem } from "@/lib/applications/queries";
+import type { Criterion, Evaluation } from "@/lib/applications/evaluations";
 
 // Ações do quadro do RH (kanban). Cada uma confere o papel no servidor antes de tudo; a RLS e o
 // trigger de transição no banco são a segunda barreira. Logs só com códigos, nunca dados pessoais.
@@ -89,6 +90,8 @@ export type PanelData = {
   application: PanelApplication;
   history: (StatusHistoryItem & { changed_by_name: string | null })[];
   notes: (NoteItem & { author_name: string | null; mine: boolean })[];
+  criteria: Criterion[];
+  evaluations: (Evaluation & { evaluator_name: string | null; mine: boolean })[];
   canDeleteAnyNote: boolean;
 };
 
@@ -99,12 +102,21 @@ export async function loadPanel(id: unknown): Promise<PanelData | null> {
   const parsed = z.uuid().safeParse(id);
   if (!parsed.success) return null;
 
-  const [result, notes] = await Promise.all([getApplication(parsed.data), listNotes(parsed.data)]);
+  const [result, notes, criteria, evaluations] = await Promise.all([
+    getApplication(parsed.data),
+    listNotes(parsed.data),
+    listCriteria(),
+    listEvaluations(parsed.data),
+  ]);
   if (!result) return null;
 
   const people = [
     ...new Set(
-      [...result.history.map((h) => h.changed_by), ...notes.map((n) => n.author_id)].filter((v): v is string => !!v),
+      [
+        ...result.history.map((h) => h.changed_by),
+        ...notes.map((n) => n.author_id),
+        ...evaluations.map((e) => e.evaluator_id),
+      ].filter((v): v is string => !!v),
     ),
   ];
   const [names] = await Promise.all([staffNames(people), audit(staff.userId, "application.view", parsed.data)]);
@@ -120,6 +132,12 @@ export async function loadPanel(id: unknown): Promise<PanelData | null> {
       ...n,
       author_name: n.author_id ? (names.get(n.author_id) ?? null) : null,
       mine: n.author_id === staff.userId,
+    })),
+    criteria,
+    evaluations: evaluations.map((e) => ({
+      ...e,
+      evaluator_name: e.evaluator_id ? (names.get(e.evaluator_id) ?? null) : null,
+      mine: e.evaluator_id === staff.userId,
     })),
     canDeleteAnyNote: staff.role === "admin",
   };

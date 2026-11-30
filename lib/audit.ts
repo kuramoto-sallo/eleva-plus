@@ -7,10 +7,13 @@ export type AuditAction =
   | "application.delete"
   | "application.status_change"
   | "application.note"
+  | "application.evaluation"
   | "file.view"
   | "staff.invite"
   | "staff.remove"
-  | "process.update";
+  | "process.update"
+  | "score.import"
+  | "criteria.update";
 
 /**
  * Grava no registro de auditoria. Só IDs, enums e contagens em details: nunca nome, e-mail
