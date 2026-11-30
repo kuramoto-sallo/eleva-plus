@@ -132,8 +132,11 @@ export function EtapasRota() {
         heli.current.style.transform = `translate(${a.x}px,${a.y}px)`;
         (heli.current.firstElementChild as HTMLElement).style.transform = `rotate(${ang}deg)`;
       }
-      const max = Math.max(0, w.scrollWidth - c.clientWidth);
-      w.style.transform = `translateX(${-Math.max(0, Math.min(max, a.x - c.clientWidth * 0.45))}px)`;
+      // A câmera segue o helicóptero e, no fim, para com o último card inteiro na tela.
+      const end = Math.max(0, w.scrollWidth - c.clientWidth);
+      const follow = (x: number) => x - c.clientWidth * 0.45;
+      const shift = follow(a.x) + p * (end - follow(path.getPointAtLength(len).x));
+      w.style.transform = `translateX(${-Math.max(0, Math.min(end, shift))}px)`;
       const f = at / len;
       STEPS.forEach((_, i) => {
         const on = f >= stops[i] - 0.005;
@@ -225,7 +228,7 @@ export function EtapasRota() {
               <Helicopter className="h-3.5 w-[30px]" />
             </span>
 
-            <ol className="flex gap-5 pt-[150px] motion-reduce:grid motion-reduce:pt-0 sm:motion-reduce:grid-cols-2 lg:motion-reduce:grid-cols-4">
+            <ol className="flex gap-5 px-5 pt-[150px] motion-reduce:grid motion-reduce:px-0 motion-reduce:pt-0 sm:motion-reduce:grid-cols-2 lg:px-8 lg:motion-reduce:grid-cols-4 lg:motion-reduce:px-0">
               {STEPS.map(({ icon: Icon, title, text }, i) => {
                 const last = i === STEPS.length - 1;
                 return (
@@ -264,7 +267,7 @@ export function EtapasRota() {
                     </div>
                     <span
                       aria-hidden="true"
-                      className="font-display border-brand-strong text-brand-strong absolute right-4 bottom-12 scale-150 -rotate-12 rounded-lg border-[3px] px-2.5 py-1.5 text-xs opacity-0 transition-[opacity,transform] duration-300 group-data-[on=true]:scale-100 group-data-[on=true]:opacity-100"
+                      className="font-display border-brand-strong text-brand-strong absolute top-[5.25rem] right-5 scale-150 -rotate-12 rounded-lg border-[3px] px-2.5 py-1.5 text-xs opacity-0 transition-[opacity,transform] duration-300 group-data-[on=true]:scale-100 group-data-[on=true]:opacity-100"
                     >
                       EMBARCADO
                     </span>
@@ -276,7 +279,7 @@ export function EtapasRota() {
                 className="bg-brand-strong text-brand-foreground flex w-[min(20rem,78vw)] shrink-0 flex-col items-center justify-center gap-5 rounded-3xl p-7 text-center motion-reduce:w-auto sm:motion-reduce:col-span-2 lg:motion-reduce:col-span-4"
               >
                 <p className="font-display text-2xl leading-tight">Chegou a hora de decolar!</p>
-                <CtaButton variant="navy" onFocus={revealEnd}>
+                <CtaButton variant="navy" size="compact" onFocus={revealEnd}>
                   Inscreva-se agora
                 </CtaButton>
               </li>
