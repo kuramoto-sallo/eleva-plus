@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canTransition, isStatus, NEXT_STATUSES, STATUSES } from "./status";
+import { canTransition, commonTargets, isStatus, NEXT_STATUSES, STATUSES } from "./status";
 
 describe("status do processo", () => {
   it("segue a tabela de transições do banco", () => {
@@ -18,5 +18,15 @@ describe("status do processo", () => {
     expect(STATUSES.every(isStatus)).toBe(true);
     expect(isStatus("admin")).toBe(false);
     expect(isStatus(undefined)).toBe(false);
+  });
+});
+
+describe("commonTargets", () => {
+  it("só oferece etapas válidas para todos os selecionados", () => {
+    expect(commonTargets(["recebida", "recebida"])).toEqual(["testes_online", "nao_selecionada", "desistiu"]);
+    expect(commonTargets(["recebida", "painel"])).toEqual(["nao_selecionada", "desistiu"]);
+    expect(commonTargets(["aprovada", "painel"])).toEqual(["desistiu"]);
+    expect(commonTargets(["contratada", "recebida"])).toEqual([]);
+    expect(commonTargets([])).toEqual([]);
   });
 });

@@ -64,6 +64,17 @@ limite de envios também duram 30 dias.
 ## Acesso
 
 - **Candidato (anon):** nenhum acesso ao banco. O envio passa pelo servidor, que valida e grava.
-- **RH:** lê inscrições, histórico e arquivos; muda só `status` e `test_score`.
-- **Admin:** tudo do RH, mais excluir inscrições, ver a equipe e a auditoria, e editar processos.
+- **RH:** lê inscrições, histórico e arquivos; muda só `status` e `test_score`; escreve anotações
+  (`application_notes`) e apaga só as próprias.
+- **Admin:** tudo do RH, mais apagar qualquer anotação, excluir inscrições, ver a equipe e a auditoria, e editar processos.
 - **Equipe:** só por convite feito no servidor. Cadastro público desligado (`enable_signup: false`).
+
+## Quadro do RH e funil
+
+`/admin` mostra uma turma por vez em kanban (uma coluna por status) com o funil horizontal no topo. A lista com
+paginação continua em `/admin/lista`. A conversão entre etapas usa `public.furthest_stage(applications)`, a
+etapa mais avançada a que a inscrição chegou segundo o histórico: quem foi reprovado no Painel conta como quem
+passou pelos testes. Lista de espera conta como Entrevista final; Não selecionada e Desistiu ficam fora do funil.
+
+As anotações do RH são apagadas junto com a inscrição (retenção de 30 dias). Como o candidato pode pedir acesso
+aos próprios dados (LGPD, art. 18), elas tratam só do desempenho no processo.

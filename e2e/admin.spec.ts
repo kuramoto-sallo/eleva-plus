@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // Sem sessão: nada da área do RH abre. Os fluxos logados dependem do Supabase e são
 // conferidos no preview com contas de teste fictícias.
 
-test("lista de inscrições manda para o login", async ({ page }) => {
+test("quadro de candidaturas manda para o login", async ({ page }) => {
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin\/login$/);
   await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible();
@@ -13,7 +13,11 @@ test("lista de inscrições manda para o login", async ({ page }) => {
   await expect(page.getByText(/criar conta/i)).toHaveCount(0);
 });
 
-test("equipe e detalhe também exigem login", async ({ page }) => {
+test("lista, equipe e detalhe também exigem login", async ({ page }) => {
+  await page.goto("/admin/lista");
+  await expect(page).toHaveURL(/\/admin\/login$/);
+  await page.goto("/admin?candidato=6f1c2a6e-4a7b-4d2e-9a51-0f4b2b9f1c11");
+  await expect(page).toHaveURL(/\/admin\/login$/);
   await page.goto("/admin/processos");
   await expect(page).toHaveURL(/\/admin\/login$/);
   await page.goto("/admin/equipe");

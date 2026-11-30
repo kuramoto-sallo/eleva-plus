@@ -9,10 +9,16 @@ import { audit } from "@/lib/audit";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CANDIDATE_BUCKET } from "@/lib/applications/storage";
-import { filtersToQuery, parseFilters, sanitizeSearch, SEARCH_COOKIE } from "@/lib/applications/filters";
+import {
+  FILTER_PAGES,
+  filtersToQuery,
+  parseFilters,
+  sanitizeSearch,
+  SEARCH_COOKIE,
+  type FilterPage,
+} from "@/lib/applications/filters";
 import { canTransition, isStatus, STATUS_LABELS, STATUSES } from "@/lib/applications/status";
-import { sendEmail } from "@/lib/email/send";
-import { phaseEmail } from "@/lib/email/templates";
+import { applyStatusChange } from "@/lib/applications/status-change";
 
 // Ações do RH sobre uma inscrição. Cada uma confere o papel no servidor (authorize) antes de
 // tudo; a RLS e o trigger de transição no banco são a segunda barreira. Logs só com códigos.
@@ -37,30 +43,16 @@ export async function changeStatus(_prev: ActionState, formData: FormData): Prom
   const { id, from, to } = parsed.data;
   if (!canTransition(from, to)) return { ok: false, message: "Essa mudança de status não é permitida." };
 
-  const supabase = await createClient();
-  // .eq("status", from): se outra pessoa mudou antes, nada é atualizado (e nenhum e-mail sai duas vezes).
-  const { data, error } = await supabase
-    .from("applications")
-    .update({ status: to })
-    .eq("id", id)
-    .eq("status", from)
-    .select("full_name, email")
-    .maybeSingle();
-  if (error) {
-    if (error.code === "23514") return { ok: false, message: "Essa mudança de status não é permitida." };
-    console.error("rh.status", error.code);
-    return GENERIC;
-  }
-  if (!data) return { ok: false, message: "A inscrição mudou enquanto você editava. Recarregue a página." };
-
-  const email = phaseEmail(to, String(data.full_name).split(" ")[0]);
-  const emailSent = email ? await sendEmail({ to: data.email as string, ...email }) : false;
-  await audit(staff.userId, "application.status_change", id, { from, to, email_sent: emailSent });
+  const result = await applyStatusChange(staff.userId, id, from, to);
+  if (result === "invalid") return { ok: false, message: "Essa mudança de status não é permitida." };
+  if (result === "stale")
+    return { ok: false, message: "A inscrição mudou enquanto você editava. Recarregue a página." };
+  if (result === "error") return GENERIC;
 
   refresh();
   const label = STATUS_LABELS[to];
-  if (!email) return { ok: true, message: `Status alterado para ${label}.` };
-  return emailSent
+  if (result === "moved_no_email") return { ok: true, message: `Status alterado para ${label}.` };
+  return result === "moved"
     ? { ok: true, message: `Status alterado para ${label}. O candidato foi avisado por e-mail.` }
     : { ok: true, message: `Status alterado para ${label}, mas o e-mail ao candidato não foi enviado.` };
 }
@@ -151,8 +143,8 @@ export async function deleteApplication(_prev: ActionState, formData: FormData):
 }
 
 /**
- * Aplica os filtros da lista. Status, área e turma vão para a URL; a busca (dado pessoal)
- * fica num cookie httpOnly de /admin por 1 hora.
+ * Aplica os filtros do quadro ou da lista. Enums e a turma vão para a URL; a busca (dado pessoal)
+ * fica num cookie httpOnly de /admin por 1 hora. O destino só pode ser uma das páginas conhecidas.
  */
 export async function applyListFilters(formData: FormData) {
   const staff = await authorize();
@@ -173,12 +165,18 @@ export async function applyListFilters(formData: FormData) {
     store.delete({ name: SEARCH_COOKIE, path: "/admin" });
   }
 
-  const filters = clear
-    ? { page: 1 }
-    : parseFilters({
-        processo: String(formData.get("processo") ?? ""),
-        status: String(formData.get("status") ?? ""),
-        area: String(formData.get("area") ?? ""),
-      });
-  redirect(`/admin${filtersToQuery(filters)}`);
+  const target = String(formData.get("destino") ?? "");
+  const page: FilterPage = (FILTER_PAGES as readonly string[]).includes(target) ? (target as FilterPage) : "/admin";
+  const field = (name: string) => String(formData.get(name) ?? "");
+  const parsed = parseFilters({
+    processo: field("processo"),
+    status: field("status"),
+    area: field("area"),
+    turno: field("turno"),
+    idade: field("idade"),
+    formatura: field("formatura"),
+  });
+  // Limpar mantém a turma no quadro: ele sempre mostra uma turma de cada vez.
+  const filters = clear ? { processId: page === "/admin" ? parsed.processId : undefined, page: 1 } : parsed;
+  redirect(`${page}${filtersToQuery(filters)}`);
 }

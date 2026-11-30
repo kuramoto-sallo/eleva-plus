@@ -6,6 +6,7 @@ export type AuditAction =
   | "application.export"
   | "application.delete"
   | "application.status_change"
+  | "application.note"
   | "file.view"
   | "staff.invite"
   | "staff.remove"

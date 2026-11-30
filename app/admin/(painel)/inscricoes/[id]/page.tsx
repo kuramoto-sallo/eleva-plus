@@ -5,12 +5,11 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireStaff } from "@/lib/auth/staff";
 import { audit } from "@/lib/audit";
-import { getApplication } from "@/lib/applications/queries";
+import { getApplication, staffNames } from "@/lib/applications/queries";
 import { areaLabel, formatDateTime, formatPhone, shiftLabel } from "@/lib/applications/labels";
 import { STATUS_LABELS } from "@/lib/applications/status";
 import { MONTHS } from "@/lib/validation/application";
 import { ageOn, formatBirthDate, todayInSaoPaulo } from "@/lib/validation/birth-date";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { DeleteForm, ScoreForm, StatusForm } from "@/components/admin/application-actions";
 import { buttonVariants } from "@/components/ui/button";
@@ -22,19 +21,13 @@ export default function ApplicationPage({ params }: PageProps<"/admin/inscricoes
   return (
     <>
       <Link href="/admin" className="text-sm underline underline-offset-4">
-        ← Voltar para a lista
+        ← Voltar para o quadro
       </Link>
       <Suspense fallback={<p className="text-muted-foreground mt-6">Carregando inscrição…</p>}>
         <Application params={params} />
       </Suspense>
     </>
   );
-}
-
-async function staffNames(ids: string[]) {
-  if (ids.length === 0) return new Map<string, string>();
-  const { data } = await createAdminClient().from("staff_members").select("user_id, full_name").in("user_id", ids);
-  return new Map((data ?? []).map((m) => [m.user_id as string, m.full_name as string]));
 }
 
 async function Application({ params }: { params: PageProps<"/admin/inscricoes/[id]">["params"] }) {

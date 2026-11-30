@@ -48,3 +48,9 @@ export const isStatus = (value: unknown): value is ApplicationStatus =>
   typeof value === "string" && (STATUSES as readonly string[]).includes(value);
 
 export const canTransition = (from: ApplicationStatus, to: ApplicationStatus) => NEXT_STATUSES[from].includes(to);
+
+/** Etapas para onde todas as inscrições podem ir de uma vez (a transição tem que valer para cada uma). */
+export function commonTargets(statuses: readonly ApplicationStatus[]): ApplicationStatus[] {
+  if (statuses.length === 0) return [];
+  return STATUSES.filter((to) => statuses.every((from) => NEXT_STATUSES[from].includes(to)));
+}
