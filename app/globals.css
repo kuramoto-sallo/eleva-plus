@@ -120,6 +120,13 @@ html {
   animation: dash 6s linear infinite;
 }
 
+/* Faixa de marcas do Grupo Sallo no celular: a lista aparece duas vezes, então -50% fecha a volta. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 /*
  * Entrada suave das seções ao rolar, só com CSS (sem JavaScript): se o navegador não suportar
  * animação ligada à rolagem, o conteúdo aparece normalmente.

@@ -11,6 +11,9 @@ import { Section, SectionHeading } from "./section";
 // - passar o mouse num mês faz o card da fase dele girar;
 // - no toque e no teclado (Enter/Espaço), o card ou o mês alterna a fase; o foco também destaca.
 // Sem efeito ligado à rolagem. Com prefers-reduced-motion o card troca de face sem girar.
+//
+// No celular (abaixo de 768 px), opção A de 30/11/2026: as 3 fases num carrossel que desliza com o dedo,
+// com o conteúdo à vista, e uma barra dos 12 meses que acende a fase da vez.
 
 const PHASES = [
   {
@@ -20,6 +23,7 @@ const PHASES = [
     length: "1 mês",
     month: "bg-white text-primary",
     border: "border-t-white",
+    bar: "bg-white",
     title: "Imersão",
     text: "Quatro semanas percorrendo a cadeia inteira, do estilo à expedição, acompanhando uma peça real do croqui até a prateleira.",
   },
@@ -30,6 +34,7 @@ const PHASES = [
     length: "6 meses",
     month: "bg-brand-strong text-brand-foreground",
     border: "border-t-brand",
+    bar: "bg-brand",
     title: "Job rotation",
     text: "Três rotações de dois meses, com tarefas reais e um mini-projeto em cada uma:",
     areas: true,
@@ -41,6 +46,7 @@ const PHASES = [
     length: "5 meses",
     month: "bg-lilac text-primary",
     border: "border-t-lilac",
+    bar: "bg-lilac",
     title: "Área de destino e Projeto Legado",
     text: "Você se fixa numa área e lidera um projeto com meta, patrocinador e apresentação final para a diretoria.",
   },
@@ -84,7 +90,10 @@ export function JornadaSection() {
         dark
       />
 
+      <JornadaCelular />
+
       <div
+        className="max-md:hidden"
         onPointerLeave={(e) => {
           if (e.pointerType === "mouse") setActive(null);
         }}
@@ -171,15 +180,7 @@ export function JornadaSection() {
                       </span>
                       <span className="font-display text-lg leading-snug">{phase.title}</span>
                       <span className="text-ink-muted text-sm leading-relaxed">{phase.text}</span>
-                      {"areas" in phase && (
-                        <span className="grid gap-1.5 text-sm">
-                          {MACRO_AREAS.map((a) => (
-                            <span key={a.value} className="text-ink-muted">
-                              <strong className="text-ink-foreground font-semibold">{a.label}:</strong> {a.areas}
-                            </span>
-                          ))}
-                        </span>
-                      )}
+                      {"areas" in phase && <PhaseAreas />}
                     </span>
                   </span>
                 </button>
@@ -189,5 +190,106 @@ export function JornadaSection() {
         </ol>
       </div>
     </Section>
+  );
+}
+
+function PhaseAreas() {
+  return (
+    <span className="grid gap-1.5 text-sm">
+      {MACRO_AREAS.map((a) => (
+        <span key={a.value} className="text-ink-muted">
+          <strong className="text-ink-foreground font-semibold">{a.label}:</strong> {a.areas}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Versão do celular: carrossel das fases com a barra dos meses. */
+function JornadaCelular() {
+  const [current, setCurrent] = useState(0);
+  const rail = useRef<HTMLOListElement>(null);
+
+  const onScroll = () => {
+    const el = rail.current;
+    if (!el) return;
+    const items = [...el.children] as HTMLElement[];
+    const left = el.getBoundingClientRect().left;
+    let best = 0;
+    let dist = Infinity;
+    items.forEach((item, i) => {
+      const d = Math.abs(item.getBoundingClientRect().left - left - 20);
+      if (d < dist) {
+        dist = d;
+        best = i;
+      }
+    });
+    setCurrent(best);
+  };
+
+  return (
+    <div className="mt-10 md:hidden">
+      <div aria-hidden="true">
+        <div className="grid grid-cols-12 gap-1">
+          {PHASES.flatMap((phase, i) =>
+            phase.months.map((m) => (
+              <span
+                key={m}
+                className={cn(
+                  "h-2.5 rounded-sm transition-[background-color,transform] duration-300 motion-reduce:transition-none",
+                  i === current ? cn(phase.bar, "scale-y-150") : "bg-white/15",
+                )}
+              />
+            )),
+          )}
+        </div>
+        <div className="text-ink-muted mt-2 flex justify-between text-xs">
+          <span>Mês 1</span>
+          <span>Mês 12</span>
+        </div>
+      </div>
+
+      <ol
+        ref={rail}
+        onScroll={onScroll}
+        tabIndex={0}
+        aria-label="Fases da jornada (deslize para o lado)"
+        className="-mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 [scrollbar-width:none] gap-3 overflow-x-auto px-5 pb-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white [&::-webkit-scrollbar]:hidden"
+      >
+        {PHASES.map((phase, i) => {
+          const Icon = phase.icon;
+          return (
+            <li
+              key={phase.title}
+              aria-label={`Fase ${i + 1} de ${PHASES.length}`}
+              className={cn(
+                "bg-ink-card border-ink-border flex w-[86%] shrink-0 snap-start flex-col gap-3 rounded-3xl border border-t-8 p-5",
+                phase.border,
+              )}
+            >
+              <span className="text-ink-muted flex items-center justify-between text-sm">
+                {phase.when} · {phase.length}
+                <Icon aria-hidden="true" className="size-5" />
+              </span>
+              <h3 className="font-display text-lg leading-snug">{phase.title}</h3>
+              <p className="text-ink-muted text-sm leading-relaxed">{phase.text}</p>
+              {"areas" in phase && <PhaseAreas />}
+            </li>
+          );
+        })}
+      </ol>
+
+      <div aria-hidden="true" className="mt-4 flex justify-center gap-1.5">
+        {PHASES.map((phase, i) => (
+          <span
+            key={phase.title}
+            className={cn(
+              "h-2 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none",
+              i === current ? "bg-brand w-6" : "w-2 bg-white/25",
+            )}
+          />
+        ))}
+      </div>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Factory, MessagesSquare, MonitorCheck, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CtaButton } from "./cta-button";
@@ -13,6 +13,9 @@ import { SectionHeading } from "./section";
 // - A seção ocupa 3 telas de rolagem e o palco fica preso (sticky) enquanto isso.
 // - Com prefers-reduced-motion: sem palco preso, cartões em grade e todos carimbados.
 // - Teclado: ao focar o botão do último cartão, a página rola até o fim da seção para ele ficar visível.
+//
+// No celular (abaixo de 768 px), opção B de 30/11/2026: os cartões deslizam para o lado com o dedo, o helicóptero
+// anda numa barra acima deles e carimba o cartão da vez. Sem palco preso nem 3 telas de rolagem.
 
 const STEPS = [
   { icon: Send, title: "Inscrição", text: "Formulário neste site, com currículo e um vídeo de até 1 minuto." },
@@ -173,9 +176,8 @@ export function EtapasRota() {
   return (
     <section
       ref={outer}
-      id="etapas"
       aria-labelledby="etapas-titulo"
-      className="bg-ink text-ink-foreground relative h-[300svh] overflow-x-clip [background-image:var(--gradient-ink)] motion-reduce:h-auto"
+      className="bg-ink text-ink-foreground relative h-[300svh] overflow-x-clip [background-image:var(--gradient-ink)] motion-reduce:h-auto max-md:hidden"
     >
       <div className="sticky top-0 flex h-svh flex-col justify-center overflow-hidden pt-20 pb-8 motion-reduce:static motion-reduce:h-auto motion-reduce:py-24">
         <div ref={head} className="mx-auto w-full max-w-7xl px-5 lg:px-8">
@@ -286,6 +288,141 @@ export function EtapasRota() {
             </ol>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** Seção 05: cartões que deslizam no celular e rota com o helicóptero a partir de 768 px. */
+export function EtapasSection() {
+  return (
+    <div id="etapas">
+      <EtapasCelular />
+      <EtapasRota />
+    </div>
+  );
+}
+
+function EtapasCelular() {
+  const [current, setCurrent] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const rail = useRef<HTMLOListElement>(null);
+
+  const onScroll = () => {
+    const el = rail.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    setProgress(max > 0 ? Math.min(1, el.scrollLeft / max) : 0);
+    const left = el.getBoundingClientRect().left;
+    let best = 0;
+    let dist = Infinity;
+    [...el.children].forEach((item, i) => {
+      const d = Math.abs(item.getBoundingClientRect().left - left - 20);
+      if (d < dist) {
+        dist = d;
+        best = i;
+      }
+    });
+    setCurrent(best);
+  };
+
+  return (
+    <section
+      aria-labelledby="etapas-celular-titulo"
+      className="bg-ink text-ink-foreground [background-image:var(--gradient-ink)] px-5 py-20 md:hidden"
+    >
+      <SectionHeading
+        id="etapas-celular"
+        number="05"
+        eyebrow="Processo Seletivo"
+        title="Seu caminho até o ELEVE+."
+        lead="As datas de cada fase são enviadas por e-mail aos inscritos. Deslize para ver cada etapa."
+        dark
+      />
+
+      {/* Barra do voo: o helicóptero acompanha o carrossel. */}
+      <div aria-hidden="true" className="relative mt-8 h-11">
+        <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 [background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.3)_0_6px,transparent_6px_12px)]" />
+        <span
+          className="bg-brand absolute top-1/2 left-0 h-0.5 -translate-y-1/2"
+          style={{ width: `calc(${progress} * (100% - 2.75rem) + 1.375rem)` }}
+        />
+        <span
+          className="bg-brand text-brand-foreground absolute top-0 grid size-11 place-items-center rounded-full shadow-[0_0_0_6px_rgba(203,98,45,.2)]"
+          style={{ left: `calc(${progress} * (100% - 2.75rem))` }}
+        >
+          <Helicopter className="h-3.5 w-[30px]" />
+        </span>
+      </div>
+
+      <ol
+        ref={rail}
+        onScroll={onScroll}
+        tabIndex={0}
+        aria-label="Etapas do processo seletivo (deslize para o lado)"
+        className="-mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 [scrollbar-width:none] gap-3 overflow-x-auto px-5 pb-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white [&::-webkit-scrollbar]:hidden"
+      >
+        {STEPS.map(({ icon: Icon, title, text }, i) => {
+          const last = i === STEPS.length - 1;
+          return (
+            <li
+              key={title}
+              data-on={i <= current}
+              className="group bg-card text-primary relative flex w-[84%] shrink-0 snap-start flex-col overflow-hidden rounded-3xl"
+            >
+              <div
+                className={cn(
+                  "flex items-center justify-between px-5 py-3 text-xs font-semibold tracking-[0.2em] uppercase",
+                  last ? "bg-brand-strong text-brand-foreground" : "bg-primary text-primary-foreground",
+                )}
+              >
+                <span>Etapa</span>
+                <span className={cn("font-display text-2xl tracking-normal", !last && "text-brand")}>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+              </div>
+              <div className="flex min-h-40 flex-1 flex-col gap-2 p-5">
+                <span className="bg-accent text-brand-strong inline-flex size-11 items-center justify-center rounded-xl">
+                  <Icon aria-hidden="true" className="size-5" />
+                </span>
+                <h3 className="font-display text-base leading-snug">{title}</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">{text}</p>
+              </div>
+              <div
+                aria-hidden="true"
+                className="text-muted-foreground flex justify-between border-t-2 border-dashed px-5 py-3 text-xs"
+              >
+                <span>ELEVE+</span>
+                <span>{last ? "Portão: decolagem" : `Próxima: ${String(i + 2).padStart(2, "0")}`}</span>
+              </div>
+              <span
+                aria-hidden="true"
+                className="font-display border-brand-strong text-brand-strong absolute top-[4.75rem] right-5 scale-150 -rotate-12 rounded-lg border-[3px] px-2.5 py-1.5 text-xs opacity-0 transition-[opacity,transform] duration-300 group-data-[on=true]:scale-100 group-data-[on=true]:opacity-100 motion-reduce:transition-none"
+              >
+                EMBARCADO
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div aria-hidden="true" className="mt-4 flex justify-center gap-1.5">
+        {STEPS.map(({ title }, i) => (
+          <span
+            key={title}
+            className={cn(
+              "h-2 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none",
+              i === current ? "bg-brand w-6" : "w-2 bg-white/25",
+            )}
+          />
+        ))}
+      </div>
+
+      <div className="bg-brand-strong text-brand-foreground mt-8 flex flex-col items-center gap-4 rounded-3xl p-6 text-center">
+        <p className="font-display text-xl leading-tight">Chegou a hora de decolar!</p>
+        <CtaButton variant="navy" size="compact">
+          Inscreva-se agora
+        </CtaButton>
       </div>
     </section>
   );

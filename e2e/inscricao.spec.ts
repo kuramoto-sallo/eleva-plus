@@ -4,7 +4,8 @@ import { expect, test } from "@playwright/test";
 
 test("as seções aparecem na ordem definida em 29/11/2026", async ({ page }) => {
   await page.goto("/");
-  const titles = await page.locator("main section h2").allTextContents();
+  // Só os títulos visíveis: algumas seções têm uma versão para celular e outra para telas maiores.
+  const titles = await page.locator("main section h2").filter({ visible: true }).allTextContents();
   expect(titles).toEqual([
     "Uma história de evolução. Um futuro de oportunidades.",
     "Seu futuro começa aqui.",
