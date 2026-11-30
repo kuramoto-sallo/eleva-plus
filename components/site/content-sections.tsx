@@ -1,6 +1,5 @@
 import Image from "next/image";
-import { Compass, GraduationCap, MapPin, Repeat, Rocket, Users } from "lucide-react";
-import { MACRO_AREAS } from "@/lib/validation/application";
+import { GraduationCap, MapPin, Users } from "lucide-react";
 import { SITE_IMAGES } from "@/lib/site-assets";
 import { cn } from "@/lib/utils";
 import { BenefitsGallery } from "./benefits-gallery";
@@ -133,99 +132,7 @@ export function ProgramaSection() {
   );
 }
 
-/** Cada fase pinta os meses dela no calendário e a borda do card. */
-const JOURNEY = [
-  {
-    icon: Compass,
-    when: "Mês 1",
-    months: [1],
-    color: "bg-white text-primary",
-    border: "border-t-white",
-    title: "Imersão",
-    text: "Quatro semanas percorrendo a cadeia inteira, do estilo à expedição, acompanhando uma peça real do croqui até a prateleira.",
-  },
-  {
-    icon: Repeat,
-    when: "Meses 2 a 7",
-    months: [2, 3, 4, 5, 6, 7],
-    color: "bg-brand-strong text-brand-foreground",
-    border: "border-t-brand",
-    title: "Job rotation",
-    text: "Três rotações de dois meses em macroáreas diferentes, com tarefas reais e um mini-projeto em cada uma.",
-    areas: true,
-  },
-  {
-    icon: Rocket,
-    when: "Meses 8 a 12",
-    months: [8, 9, 10, 11, 12],
-    color: "bg-lilac text-primary",
-    border: "border-t-lilac",
-    title: "Área de destino e Projeto Legado",
-    text: "Você se fixa numa área e lidera um projeto com meta, patrocinador e apresentação final para a diretoria.",
-  },
-] as const;
-
-/** Continuação da seção 02: a jornada do estagiário dentro do programa. */
-export function JornadaSection() {
-  return (
-    <Section id="jornada" tone="ink">
-      <SectionHeading
-        id="jornada"
-        number="02"
-        eyebrow="A Jornada"
-        title="Sua trilha de desenvolvimento começa aqui."
-        lead="Um caminho pensado para você evoluir a cada etapa."
-        dark
-      />
-
-      {/* O calendário é só visual: os cards abaixo dizem os mesmos meses em texto. */}
-      <div aria-hidden="true" className="mt-12 grid grid-cols-6 gap-1.5 md:grid-cols-12">
-        {JOURNEY.flatMap((phase) =>
-          phase.months.map((m) => (
-            <div key={m} className={cn("rounded-xl py-2.5 text-center text-sm font-semibold", phase.color)}>
-              {m}
-            </div>
-          )),
-        )}
-      </div>
-
-      <ol className="mt-4 grid gap-4 md:grid-cols-3">
-        {JOURNEY.map((phase) => {
-          const Icon = phase.icon;
-          return (
-            <li
-              key={phase.title}
-              className={cn(
-                "bg-ink-card border-ink-border flex flex-col gap-3 rounded-3xl border border-t-8 p-6",
-                phase.border,
-              )}
-            >
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-ink-muted text-sm">{phase.when}</p>
-                <Icon aria-hidden="true" className="text-ink-muted size-5" />
-              </div>
-              <h3 className="font-display text-lg leading-snug">{phase.title}</h3>
-              <p className="text-ink-muted text-sm leading-relaxed">{phase.text}</p>
-              {"areas" in phase && (
-                <ul aria-label="Macroáreas do job rotation" className="mt-1 flex flex-wrap gap-2">
-                  {MACRO_AREAS.map((a) => (
-                    <li
-                      key={a.value}
-                      title={a.areas}
-                      className="border-ink-border rounded-full border px-3 py-1.5 text-sm"
-                    >
-                      {a.label}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </Section>
-  );
-}
+export { JornadaSection } from "./jornada-interativa";
 
 const COURSES = [
   "Administração",
