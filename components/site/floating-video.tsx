@@ -24,6 +24,8 @@ export function FloatingVideo({ previewSrc, src, poster }: Props) {
   const [closed, setClosed] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [nearForm, setNearForm] = useState(false);
+  // Pausa feita pela pessoa: nesse caso o vídeo não volta a rodar sozinho ao reaparecer.
+  const userPaused = useRef(false);
 
   // Começa a rodar mudo, a não ser que a pessoa tenha pedido menos movimento no sistema.
   useEffect(() => {
@@ -31,23 +33,37 @@ export function FloatingVideo({ previewSrc, src, poster }: Props) {
     if (!reduce) void previewRef.current?.play().catch(() => undefined);
   }, []);
 
+  // Some perto do formulário e durante a seção de Etapas (o palco dela ocupa a tela inteira).
   useEffect(() => {
-    const form = document.getElementById("inscricao");
-    if (!form) return;
-    const observer = new IntersectionObserver(([entry]) => setNearForm(entry.isIntersecting), {
-      rootMargin: "0px 0px 200px 0px",
-    });
-    observer.observe(form);
+    const targets = ["inscricao", "etapas"].map((id) => document.getElementById(id)).filter((el) => el !== null);
+    if (targets.length === 0) return;
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) visible.add(e.target);
+          else visible.delete(e.target);
+        }
+        setNearForm(visible.size > 0);
+      },
+      { rootMargin: "0px 0px 200px 0px" },
+    );
+    targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    if (nearForm) previewRef.current?.pause();
+    const video = previewRef.current;
+    if (!video) return;
+    if (nearForm) video.pause();
+    else if (!userPaused.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      void video.play().catch(() => undefined);
   }, [nearForm]);
 
   function togglePreview() {
     const video = previewRef.current;
     if (!video) return;
+    userPaused.current = !video.paused;
     if (video.paused) void video.play().catch(() => undefined);
     else video.pause();
   }
