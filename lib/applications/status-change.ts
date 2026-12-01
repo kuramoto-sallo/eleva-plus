@@ -36,7 +36,7 @@ export async function applyStatusChange(
   }
   if (!data) return "stale";
 
-  const email = phaseEmail(to, String(data.full_name).split(" ")[0]);
+  const email = phaseEmail(from, to, String(data.full_name).split(" ")[0]);
   const emailSent = email ? await sendEmail({ to: data.email as string, ...email }) : false;
   await audit(actorId, "application.status_change", id, { from, to, email_sent: emailSent });
   if (!email) return "moved_no_email";
