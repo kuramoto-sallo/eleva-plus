@@ -12,14 +12,7 @@ describe("confirmationEmail", () => {
 
 describe("phaseEmail", () => {
   it("tem texto para cada fase que avisa o candidato", () => {
-    for (const s of [
-      "testes_online",
-      "sallo_experience",
-      "painel",
-      "entrevista_final",
-      "aprovada",
-      "nao_selecionada",
-    ]) {
+    for (const s of ["testes_online", "sallo_experience", "painel", "aprovada", "nao_selecionada"]) {
       expect(phaseEmail(s, "Ana")?.subject).toMatch(/^ELEVE\+ \|/);
     }
   });

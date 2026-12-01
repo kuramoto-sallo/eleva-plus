@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 
 const rank = (s: string) => STATUSES.indexOf(s as (typeof STATUSES)[number]);
 
-/** Avaliações da dinâmica, do Painel e da Entrevista final, com o formulário de quem está logado. */
+/** Avaliações da dinâmica e do Painel com Gestores, com o formulário de quem está logado. */
 export function Evaluations({ data, onChange }: { data: PanelData; onChange: () => void }) {
   const status = data.application.status;
   return (

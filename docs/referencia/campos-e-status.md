@@ -40,7 +40,8 @@ TI & Dados).
 
 ## Status
 
-Seguem as 5 fases da seção Etapas do site. O RH muda o status; cada mudança vai para
+Seguem as 4 etapas da seção Etapas do site: Inscrição com vídeo, Testes Mindsight, Sallo Experience e Painel com
+Gestores (o Painel é a última fase). O RH muda o status; cada mudança vai para
 `application_status_history` com quem mudou, e o candidato recebe e-mail a cada fase.
 
 | Status                                      | Próximos possíveis                                           |
@@ -48,8 +49,8 @@ Seguem as 5 fases da seção Etapas do site. O RH muda o status; cada mudança v
 | `recebida`                                  | `testes_online`, `nao_selecionada`, `desistiu`               |
 | `testes_online`                             | `sallo_experience`, `nao_selecionada`, `desistiu`            |
 | `sallo_experience`                          | `painel`, `nao_selecionada`, `desistiu`                      |
-| `painel`                                    | `entrevista_final`, `nao_selecionada`, `desistiu`            |
-| `entrevista_final`                          | `aprovada`, `lista_de_espera`, `nao_selecionada`, `desistiu` |
+| `painel`                                    | `aprovada`, `lista_de_espera`, `nao_selecionada`, `desistiu` |
+| `entrevista_final` (legado, ninguém entra)  | `aprovada`, `lista_de_espera`, `nao_selecionada`, `desistiu` |
 | `aprovada`                                  | `contratada`, `desistiu`                                     |
 | `lista_de_espera`                           | `aprovada`, `nao_selecionada`, `desistiu`                    |
 | `contratada`, `nao_selecionada`, `desistiu` | finais                                                       |
@@ -75,14 +76,14 @@ limite de envios também duram 30 dias.
 `/admin` mostra uma turma por vez em kanban (uma coluna por status) com o funil horizontal no topo. A lista com
 paginação continua em `/admin/lista`. A conversão entre etapas usa `public.furthest_stage(applications)`, a
 etapa mais avançada a que a inscrição chegou segundo o histórico: quem foi reprovado no Painel conta como quem
-passou pelos testes. Lista de espera conta como Entrevista final; Não selecionada e Desistiu ficam fora do funil.
+passou pelos testes. Lista de espera conta como Painel; Não selecionada e Desistiu ficam fora do funil.
 
 As anotações do RH são apagadas junto com a inscrição (retenção de 30 dias). Como o candidato pode pedir acesso
 aos próprios dados (LGPD, art. 18), elas tratam só do desempenho no processo.
 
 ## Avaliações e notas da Mindsight
 
-Cada pessoa do RH avalia o candidato uma vez por etapa (`sallo_experience`, `painel`, `entrevista_final`), dando
+Cada pessoa do RH avalia o candidato uma vez por etapa (`sallo_experience`, `painel`), dando
 de 1 a 5 em cada critério ativo da etapa, com comentário opcional. As notas ficam em `scores` (jsonb, chave =
 id do critério); um gatilho no banco recusa critério de outra etapa ou nota fora de 1 a 5.
 `public.evaluation_average(applications)` dá a média geral, mostrada no card do quadro. Os critérios iniciais

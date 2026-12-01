@@ -51,14 +51,6 @@ const PHASE_MESSAGES = {
       "Em breve enviamos os detalhes de data e formato.",
     ],
   },
-  entrevista_final: {
-    subject: "ELEVE+ | Você avançou para a entrevista final",
-    title: "Você avançou para a entrevista final!",
-    body: [
-      "Você chegou à última fase do processo: a entrevista final.",
-      "Vamos entrar em contato para combinar data e horário.",
-    ],
-  },
   aprovada: {
     subject: "ELEVE+ | Você foi aprovado(a)!",
     title: "Você foi aprovado(a) no ELEVE+!",

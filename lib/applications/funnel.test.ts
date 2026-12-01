@@ -11,11 +11,11 @@ describe("computeFunnel", () => {
       a("testes_online", 1),
       a("nao_selecionada", 1), // reprovado nos testes: passou por Recebida e Testes
       a("painel", 3),
-      a("contratada", 6),
+      a("contratada", 5),
     ]);
     expect(f.total).toBe(6);
-    expect(f.stages.map((s) => s.reached)).toEqual([6, 4, 2, 2, 1, 1, 1]);
-    expect(f.stages.map((s) => s.current)).toEqual([2, 1, 0, 1, 0, 0, 1]);
+    expect(f.stages.map((s) => s.reached)).toEqual([6, 4, 2, 2, 1, 1]);
+    expect(f.stages.map((s) => s.current)).toEqual([2, 1, 0, 1, 0, 1]);
     expect(f.stages[0].conversion).toBeNull();
     expect(f.stages[1].conversion).toBe(67); // 4 de 6
     expect(f.stages[2].conversion).toBe(50); // 2 de 4
@@ -25,13 +25,14 @@ describe("computeFunnel", () => {
   });
 
   it("separa lista de espera, não selecionada e desistiu", () => {
-    const f = computeFunnel([a("lista_de_espera", 4), a("desistiu", 2), a("desistiu", 0)]);
+    const f = computeFunnel([a("lista_de_espera", 3), a("desistiu", 2), a("desistiu", 0)]);
     expect(f.outside).toEqual([
       { status: "lista_de_espera", current: 1 },
       { status: "nao_selecionada", current: 0 },
       { status: "desistiu", current: 2 },
     ]);
-    expect(f.stages[4].reached).toBe(1); // lista de espera chegou à entrevista final
+    expect(f.stages[3].reached).toBe(1); // lista de espera chegou ao Painel
+    expect(f.stages[4].reached).toBe(0);
   });
 
   it("não divide por zero sem inscrições", () => {
