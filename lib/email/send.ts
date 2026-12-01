@@ -8,7 +8,14 @@ export type Email = { to: string; subject: string; text: string; html: string };
  * derrubar a inscrição. Nunca registra o endereço nem o conteúdo em log (LGPD).
  */
 export async function sendEmail(email: Email): Promise<boolean> {
-  const config = emailConfig();
+  let config: ReturnType<typeof emailConfig>;
+  try {
+    config = emailConfig();
+  } catch (error) {
+    // Variável ausente em produção: registra (sem dados pessoais) e segue sem e-mail.
+    console.error("email.config", error instanceof Error ? error.message : "erro");
+    return false;
+  }
   if (!config) return false;
   try {
     const res = await fetch("https://api.resend.com/emails", {
