@@ -25,11 +25,17 @@ const ACTIONS = {
   "staff.invite": "Convidou pessoa",
   "staff.remove": "Removeu pessoa",
   "retention.purge": "Exclusão automática",
+  "privacy.request": "Registrou pedido LGPD",
+  "privacy.access": "Baixou dados (pedido LGPD)",
+  "privacy.correction": "Corrigiu dados (pedido LGPD)",
+  "privacy.deletion": "Excluiu dados (pedido LGPD)",
+  "privacy.close": "Encerrou pedido LGPD",
 } as const;
 
 type Action = keyof typeof ACTIONS;
 const ACTION_KEYS = Object.keys(ACTIONS) as [Action, ...Action[]];
 const PAGE_SIZE = 50;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 const paramsSchema = z.object({
   acao: z.preprocess((v) => (v === "" ? undefined : v), z.enum(ACTION_KEYS).optional().catch(undefined)),
@@ -142,6 +148,18 @@ async function AuditLog({ searchParams }: { searchParams: PageProps<"/admin/audi
                   </td>
                   <td className="px-4 py-2.5">
                     {ACTIONS[e.action as Action] ?? e.action}
+                    {typeof e.details?.request === "string" && UUID.test(e.details.request) && (
+                      <>
+                        {" · "}
+                        <Link
+                          href={`/admin/lgpd/${e.details.request}`}
+                          prefetch={false}
+                          className="underline underline-offset-4"
+                        >
+                          pedido
+                        </Link>
+                      </>
+                    )}
                     {e.application_id && (
                       <>
                         {" · "}

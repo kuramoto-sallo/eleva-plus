@@ -7,8 +7,7 @@ import { z } from "zod";
 import { authorize } from "@/lib/auth/staff";
 import { audit } from "@/lib/audit";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { CANDIDATE_BUCKET } from "@/lib/applications/storage";
+import { deleteApplicationAndFiles } from "@/lib/applications/delete";
 import {
   FILTER_PAGES,
   filtersToQuery,
@@ -17,7 +16,7 @@ import {
   SEARCH_COOKIE,
   type FilterPage,
 } from "@/lib/applications/filters";
-import { canTransition, isStatus, STATUS_LABELS, STATUSES } from "@/lib/applications/status";
+import { canTransition, STATUS_LABELS, STATUSES } from "@/lib/applications/status";
 import { applyStatusChange } from "@/lib/applications/status-change";
 
 // Ações do RH sobre uma inscrição. Cada uma confere o papel no servidor (authorize) antes de
@@ -111,32 +110,13 @@ export async function deleteApplication(_prev: ActionState, formData: FormData):
   if (!parsed.success) return { ok: false, message: "Digite EXCLUIR para confirmar." };
   const { id } = parsed.data;
 
-  const admin = createAdminClient();
-  const { data, error } = await admin
-    .from("applications")
-    .delete()
-    .eq("id", id)
-    .select("resume_path, video_path, status")
-    .maybeSingle();
-  if (error) {
-    console.error("rh.exclusao", error.code);
-    return { ok: false, message: "Não foi possível excluir. Tente de novo." };
-  }
-  if (!data) return { ok: false, message: "Esta inscrição já foi excluída." };
-
-  const paths = [data.resume_path, data.video_path].filter((p): p is string => typeof p === "string" && p !== "");
-  let filesRemoved = true;
-  if (paths.length) {
-    const { error: removeError } = await admin.storage.from(CANDIDATE_BUCKET).remove(paths);
-    if (removeError) {
-      filesRemoved = false;
-      console.error("rh.exclusao.arquivos", removeError.name);
-    }
-  }
+  const result = await deleteApplicationAndFiles(id);
+  if (result.kind === "error") return { ok: false, message: "Não foi possível excluir. Tente de novo." };
+  if (result.kind === "missing") return { ok: false, message: "Esta inscrição já foi excluída." };
   await audit(staff.userId, "application.delete", id, {
-    status: isStatus(data.status) ? data.status : null,
-    files: paths.length,
-    files_removed: filesRemoved,
+    status: result.status,
+    files: result.files,
+    files_removed: result.filesRemoved,
   });
 
   redirect("/admin?excluida=1");

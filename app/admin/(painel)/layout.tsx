@@ -15,6 +15,9 @@ async function StaffNav() {
         <Link href="/admin/importar" className="hover:bg-accent rounded-md px-3 py-2.5 font-medium">
           Importar notas
         </Link>
+        <Link href="/admin/lgpd" className="hover:bg-accent rounded-md px-3 py-2.5 font-medium">
+          Pedidos LGPD
+        </Link>
         {staff.role === "admin" && (
           <>
             <Link href="/admin/processos" className="hover:bg-accent rounded-md px-3 py-2.5 font-medium">

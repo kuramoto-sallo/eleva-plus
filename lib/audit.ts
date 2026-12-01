@@ -13,7 +13,12 @@ export type AuditAction =
   | "staff.remove"
   | "process.update"
   | "score.import"
-  | "criteria.update";
+  | "criteria.update"
+  | "privacy.request"
+  | "privacy.access"
+  | "privacy.correction"
+  | "privacy.deletion"
+  | "privacy.close";
 
 /**
  * Grava no registro de auditoria. Só IDs, enums e contagens em details: nunca nome, e-mail
