@@ -1,7 +1,7 @@
 -- Notas do RH e etapa mais avançada do funil (migration 20261130180000_notas_e_funil.sql).
 -- Rode com: npx supabase test db
 begin;
-select plan(17);
+select plan(21);
 
 -- ---------------------------------------------------------------------------
 -- Dados fictícios (como postgres, que ignora a RLS)
@@ -40,7 +40,6 @@ update public.applications set status = 'sallo_experience' where id in (
 update public.applications set status = 'painel' where id in (
   '00000000-0000-0000-0000-00000000aa02', '00000000-0000-0000-0000-00000000aa03');
 update public.applications set status = 'nao_selecionada' where id = '00000000-0000-0000-0000-00000000aa02';
-update public.applications set status = 'entrevista_final' where id = '00000000-0000-0000-0000-00000000aa03';
 update public.applications set status = 'lista_de_espera' where id = '00000000-0000-0000-0000-00000000aa03';
 
 insert into public.application_notes (application_id, author_id, body) values
@@ -59,7 +58,22 @@ select is(
   3::smallint, 'reprovado no Painel continua contando até o Painel');
 select is(
   (select public.furthest_stage(a) from public.applications a where id = '00000000-0000-0000-0000-00000000aa03'),
-  4::smallint, 'lista de espera conta como Entrevista final');
+  3::smallint, 'lista de espera conta como Painel');
+
+-- ---------------------------------------------------------------------------
+-- Processo de 4 etapas: o Painel é a última fase e ninguém entra na Entrevista final
+-- ---------------------------------------------------------------------------
+select ok(private.is_valid_status_transition('painel', 'aprovada'), 'Painel leva direto a Aprovada');
+select ok(private.is_valid_status_transition('painel', 'lista_de_espera'), 'Painel leva à lista de espera');
+select ok(
+  not exists (
+    select 1 from unnest(enum_range(null::public.application_status)) f
+    where private.is_valid_status_transition(f, 'entrevista_final')
+  ),
+  'nenhuma etapa leva à Entrevista final');
+select is(
+  (select count(*) from public.evaluation_criteria where stage = 'entrevista_final' and active),
+  0::bigint, 'critérios da Entrevista final ficam desativados');
 
 -- ---------------------------------------------------------------------------
 -- Candidato (anon): nada

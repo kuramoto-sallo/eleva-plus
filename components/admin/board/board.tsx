@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import { moveApplications } from "@/app/actions/quadro-rh";
 import {
   commonTargets,
+  LEGACY_STATUSES,
   NEXT_STATUSES,
   STATUSES,
   STATUS_LABELS,
@@ -139,7 +140,7 @@ export function Board({ items, initialOpenId }: { items: BoardCard[]; initialOpe
       </p>
 
       <div className="-mx-4 mt-3 flex items-start gap-3 overflow-x-auto px-4 pb-28" aria-label="Quadro de candidaturas">
-        {STATUSES.map((status) => {
+        {STATUSES.filter((s) => !LEGACY_STATUSES.includes(s) || (columns.get(s)?.length ?? 0) > 0).map((status) => {
           const cards = columns.get(status) ?? [];
           const folded = FOLDED_BY_DEFAULT.includes(status) && !unfolded.has(status);
           const limit = shown[status] ?? PAGE;

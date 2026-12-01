@@ -8,7 +8,7 @@ import {
   type FilterPage,
 } from "@/lib/applications/filters";
 import type { Process } from "@/lib/applications/queries";
-import { STATUSES, STATUS_LABELS } from "@/lib/applications/status";
+import { ACTIVE_STATUSES, STATUS_LABELS } from "@/lib/applications/status";
 import { MACRO_AREAS, SHIFTS } from "@/lib/validation/application";
 import { fieldBase } from "@/components/site/form-fields";
 import { Button } from "@/components/ui/button";
@@ -48,7 +48,7 @@ export function FiltersForm({
         <Field id="status" label="Etapa">
           <select id="status" name="status" defaultValue={filters.status ?? ""} className={fieldBase}>
             <option value="">Todas</option>
-            {STATUSES.map((s) => (
+            {ACTIVE_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {STATUS_LABELS[s]}
               </option>

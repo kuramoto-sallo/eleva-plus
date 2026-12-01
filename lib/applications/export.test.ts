@@ -41,7 +41,7 @@ describe("applicationsCsv", () => {
     expect(line).toContain('"10/05/2004"');
     expect(line).toContain('"(62) 99999-8888"');
     expect(line).toContain('"12/2028";"Gestão";"Tarde"');
-    expect(line).toContain('"Arquivo enviado (ver no sistema)";"Painel";"87,5"');
+    expect(line).toContain('"Arquivo enviado (ver no sistema)";"Painel com Gestores";"87,5"');
   });
 
   it("deixa a data de nascimento vazia em inscrições antigas, sem ela", () => {

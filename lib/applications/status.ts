@@ -20,7 +20,7 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
   recebida: "Recebida",
   testes_online: "Testes online",
   sallo_experience: "Sallo Experience",
-  painel: "Painel",
+  painel: "Painel com Gestores",
   entrevista_final: "Entrevista final",
   aprovada: "Aprovada",
   lista_de_espera: "Lista de espera",
@@ -29,13 +29,20 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
   desistiu: "Desistiu",
 };
 
+/** Etapas que não existem mais no processo. Ficam no enum do banco, mas só aparecem na tela se houver alguém nelas. */
+export const LEGACY_STATUSES: readonly ApplicationStatus[] = ["entrevista_final"];
+
+/** Status mostrados em filtros e no quadro (sem as etapas de legado). */
+export const ACTIVE_STATUSES = STATUSES.filter((s) => !LEGACY_STATUSES.includes(s));
+
 const OUT = ["nao_selecionada", "desistiu"] as const;
 
 export const NEXT_STATUSES: Record<ApplicationStatus, readonly ApplicationStatus[]> = {
   recebida: ["testes_online", ...OUT],
   testes_online: ["sallo_experience", ...OUT],
   sallo_experience: ["painel", ...OUT],
-  painel: ["entrevista_final", ...OUT],
+  painel: ["aprovada", "lista_de_espera", ...OUT],
+  // Legado: o processo tem 4 etapas e ninguém entra mais aqui; quem já estava só sai.
   entrevista_final: ["aprovada", "lista_de_espera", ...OUT],
   aprovada: ["contratada", "desistiu"],
   lista_de_espera: ["aprovada", ...OUT],

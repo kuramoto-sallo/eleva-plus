@@ -1,14 +1,13 @@
 import type { ApplicationStatus } from "./status";
 
 // Funil do processo seletivo. As etapas seguem a função public.furthest_stage do banco
-// (migration 20261130180000_notas_e_funil.sql): 0 Recebida … 6 Contratada.
+// (migration 20261201180000_quatro_etapas.sql): 0 Recebida … 5 Contratada.
 
 export const FUNNEL_STAGES = [
   "recebida",
   "testes_online",
   "sallo_experience",
   "painel",
-  "entrevista_final",
   "aprovada",
   "contratada",
 ] as const satisfies readonly ApplicationStatus[];

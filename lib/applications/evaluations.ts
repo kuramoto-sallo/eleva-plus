@@ -1,12 +1,12 @@
 // Avaliações do RH por etapa (migration 20261130190000_avaliacoes.sql). Notas de 1 a 5 por critério.
 
-export const EVALUATION_STAGES = ["sallo_experience", "painel", "entrevista_final"] as const;
+// O processo tem 4 etapas; a Entrevista final (ainda no enum do banco) não é mais avaliada.
+export const EVALUATION_STAGES = ["sallo_experience", "painel"] as const;
 export type EvaluationStage = (typeof EVALUATION_STAGES)[number];
 
 export const EVALUATION_STAGE_LABELS: Record<EvaluationStage, string> = {
   sallo_experience: "Dinâmica em grupo (Sallo Experience)",
-  painel: "Painel",
-  entrevista_final: "Entrevista final",
+  painel: "Painel com Gestores",
 };
 
 export const SCORE_VALUES = [1, 2, 3, 4, 5] as const;
