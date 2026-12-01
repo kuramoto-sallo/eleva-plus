@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { unstable_isUnrecognizedActionError } from "next/navigation";
 import { useForm, useWatch, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -66,6 +67,10 @@ const FIELD_LABELS: Record<StepField, string> = {
 /** Campos de rádio/caixa recebem foco no grupo; os demais no próprio campo. */
 const GROUP_FIELDS = new Set<StepField>(["interestArea", "availability", "videoMode"]);
 const fieldDomId = (f: StepField) => (GROUP_FIELDS.has(f) ? `${f}-grupo` : f);
+
+/** Mostrada quando um novo deploy entrou no ar depois que a página abriu. */
+const STALE_PAGE_MESSAGE =
+  "O site foi atualizado enquanto você preenchia e a inscrição não foi enviada. Recarregue a página e envie de novo.";
 
 function readVideoDuration(file: File): Promise<number | undefined> {
   return new Promise((resolve) => {
@@ -194,9 +199,14 @@ export function ApplicationForm({ turnstileSiteKey }: { turnstileSiteKey: string
         setServerMessage(result.message);
         turnstileRef.current?.reset();
       }
-    } catch {
+    } catch (error) {
       setStatus("error");
-      setServerMessage("Não foi possível enviar agora. Verifique sua conexão e tente de novo.");
+      // O site foi atualizado (novo deploy) depois que a página abriu: o envio antigo não existe mais.
+      setServerMessage(
+        unstable_isUnrecognizedActionError(error)
+          ? STALE_PAGE_MESSAGE
+          : "Não foi possível enviar agora. Verifique sua conexão e tente de novo.",
+      );
       turnstileRef.current?.reset();
     } finally {
       setStage(null);
