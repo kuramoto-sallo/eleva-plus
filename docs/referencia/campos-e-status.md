@@ -95,3 +95,10 @@ O arquivo é lido no navegador e só os pares e-mail + nota vão ao servidor, qu
 escalas 0 a 100, 0 a 10 e 0 a 1. A planilha não é guardada.
 
 Avaliações são apagadas junto com a inscrição, como as anotações.
+
+## Pedidos LGPD
+
+Pedidos de acesso, correção e exclusão ficam em `public.privacy_requests` (migration
+`20261201120000_pedidos_lgpd.sql`), sem dado pessoal: o e-mail do titular entra só como hash. A equipe lê pela RLS;
+registrar, corrigir, excluir e encerrar passam pelo servidor (chave secreta, depois de checar o papel). A correção
+usa os mesmos schemas Zod do formulário. Só o Admin conclui exclusões. Guia do RH: `docs/operacao/pedidos-lgpd.md`.

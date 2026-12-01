@@ -38,6 +38,7 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
   const [processes, { items, total }] = await Promise.all([listProcesses(), listApplications(filters)]);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const exportHref = `/admin/exportar${filtersToQuery({ ...filters, page: 1 })}`;
+  const exportNoContactsHref = `/admin/exportar${filtersToQuery({ ...filters, page: 1 }, { contatos: "0" })}`;
 
   return (
     <>
@@ -56,9 +57,18 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
           {total === 0 ? "Nenhuma inscrição encontrada." : `${total} inscrição${total === 1 ? "" : "ões"}`}
         </p>
         {total > 0 && (
-          <a href={exportHref} className={buttonVariants({ variant: "outline", className: "min-h-11" })}>
-            Exportar CSV ({total})
-          </a>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href={exportNoContactsHref}
+              title="Sem e-mail, telefone e LinkedIn. Use para compartilhar a planilha."
+              className={buttonVariants({ variant: "outline", className: "min-h-11" })}
+            >
+              Exportar CSV sem contatos ({total})
+            </a>
+            <a href={exportHref} className={buttonVariants({ variant: "outline", className: "min-h-11" })}>
+              Exportar CSV completo
+            </a>
+          </div>
         )}
       </div>
 

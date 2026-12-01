@@ -58,12 +58,21 @@ async function BoardContent({ searchParams }: { searchParams: SearchParams }) {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <ViewSwitch current="/admin" filters={filters} />
         {items.length > 0 && (
-          <a
-            href={`/admin/exportar${filtersToQuery(filters)}`}
-            className={buttonVariants({ variant: "outline", className: "min-h-11" })}
-          >
-            Exportar CSV ({items.length})
-          </a>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href={`/admin/exportar${filtersToQuery(filters, { contatos: "0" })}`}
+              title="Sem e-mail, telefone e LinkedIn. Use para compartilhar a planilha."
+              className={buttonVariants({ variant: "outline", className: "min-h-11" })}
+            >
+              Exportar CSV sem contatos ({items.length})
+            </a>
+            <a
+              href={`/admin/exportar${filtersToQuery(filters)}`}
+              className={buttonVariants({ variant: "outline", className: "min-h-11" })}
+            >
+              Exportar CSV completo
+            </a>
+          </div>
         )}
       </div>
       <FiltersForm filters={filters} processes={processes} page="/admin" />

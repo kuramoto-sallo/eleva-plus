@@ -55,3 +55,24 @@ describe("applicationsCsv", () => {
     expect(csv).not.toContain("p/a/video.mp4");
   });
 });
+
+describe("applicationsCsv sem contatos", () => {
+  const csv = applicationsCsv([row], { contacts: false });
+  const [header, line] = csv.replace(/^﻿/, "").split("\r\n");
+
+  it("tira e-mail, telefone e LinkedIn do cabeçalho e das linhas", () => {
+    expect(header).not.toMatch(/E-mail|Telefone|LinkedIn/);
+    expect(csv).not.toContain("ana@teste.local");
+    expect(csv).not.toContain("99999-8888");
+  });
+
+  it("mantém as outras colunas alinhadas", () => {
+    expect(header.split(";")).toHaveLength(15);
+    expect(line.split(";")).toHaveLength(15);
+    expect(line).toContain(`"10/05/2004";"Goiânia";"GO"`);
+  });
+
+  it("continua neutralizando fórmulas", () => {
+    expect(line).toContain(`"'=HIPERLINK(""http://mal"")"`);
+  });
+});

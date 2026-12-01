@@ -4,6 +4,7 @@ import { areaLabel, formatDateTime, formatPhone, shiftLabel } from "./labels";
 import { STATUS_LABELS, isStatus } from "./status";
 
 // Colunas da planilha do RH. Sem caminhos de arquivo (só servem dentro do sistema).
+// Há duas versões: completa e sem contatos (sem e-mail, telefone e LinkedIn).
 // Toda célula passa por lib/security/csv.ts (CLAUDE.md, regra 6).
 
 export type ExportRow = {
@@ -73,4 +74,28 @@ export function exportRow(a: ExportRow): unknown[] {
   ];
 }
 
-export const applicationsCsv = (rows: readonly ExportRow[]) => toCsv(EXPORT_HEADERS, rows.map(exportRow));
+/**
+ * Colunas de contato. A versão "sem contatos" tira as três: serve para circular a planilha (por exemplo,
+ * com gestores das áreas) sem expor como falar com o candidato fora do processo (LGPD, minimização).
+ */
+export const CONTACT_HEADERS = [
+  "E-mail",
+  "Telefone",
+  "LinkedIn",
+] as const satisfies readonly (typeof EXPORT_HEADERS)[number][];
+
+export type ExportOptions = { contacts: boolean };
+
+export function applicationsCsv(rows: readonly ExportRow[], { contacts }: ExportOptions = { contacts: true }) {
+  if (contacts) return toCsv(EXPORT_HEADERS, rows.map(exportRow));
+  const keep = EXPORT_HEADERS.map((h, i) => ((CONTACT_HEADERS as readonly string[]).includes(h) ? -1 : i)).filter(
+    (i) => i >= 0,
+  );
+  return toCsv(
+    keep.map((i) => EXPORT_HEADERS[i]),
+    rows.map((r) => {
+      const cells = exportRow(r);
+      return keep.map((i) => cells[i]);
+    }),
+  );
+}
