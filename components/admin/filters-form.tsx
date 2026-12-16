@@ -88,7 +88,7 @@ export function FiltersForm({
       </Field>
       <Field id="formatura" label="Formatura">
         <select id="formatura" name="formatura" defaultValue={filters.graduation ?? ""} className={fieldBase}>
-          <option value="">Dez/2027 a dez/2028</option>
+          <option value="">Todas (2027 a 2029)</option>
           {GRADUATION_GROUPS.map((g) => (
             <option key={g.value} value={g.value}>
               {g.label}

@@ -18,11 +18,12 @@ export const AGE_GROUPS = [
   { value: "maior", label: "18 anos ou mais" },
 ] as const;
 
-/** Formatura de dez/2027 a dez/2028 (regra do formulário). */
+/** Formatura de jan/2027 a dez/2029 (regra do formulário). */
 export const GRADUATION_GROUPS = [
-  { value: "2027", label: "Dez/2027" },
+  { value: "2027", label: "2027" },
   { value: "2028-1", label: "Jan a jun/2028" },
   { value: "2028-2", label: "Jul a dez/2028" },
+  { value: "2029", label: "2029" },
 ] as const;
 
 const areaValues = MACRO_AREAS.map((a) => a.value) as [string, ...string[]];
@@ -41,7 +42,7 @@ const filtersSchema = z.object({
   area: optional(z.enum(areaValues)),
   turno: optional(z.enum(shiftValues)),
   idade: optional(z.enum(["menor", "maior"])),
-  formatura: optional(z.enum(["2027", "2028-1", "2028-2"])),
+  formatura: optional(z.enum(["2027", "2028-1", "2028-2", "2029"])),
   pagina: z.preprocess(first, z.coerce.number().int().min(1).max(10_000).catch(1)),
 });
 

@@ -168,10 +168,8 @@ export function RequisitosSection() {
         </Tile>
         <Tile className="bg-accent border-accent text-primary justify-end">
           <h3 className="text-sm font-medium">Formação</h3>
-          <BigNumber className="text-lg sm:text-2xl md:text-3xl">Dez/27 a Dez/28</BigNumber>
-          <p className="text-sm max-sm:sr-only">
-            Formatura prevista a partir de dezembro de 2027 até dezembro de 2028.
-          </p>
+          <BigNumber className="text-lg sm:text-2xl md:text-3xl">Até Dez/29</BigNumber>
+          <p className="text-sm max-sm:sr-only">Formatura prevista entre janeiro de 2027 e dezembro de 2029.</p>
         </Tile>
         <Tile className="bg-card justify-end">
           <h3 className="text-muted-foreground text-sm font-medium">Disponibilidade</h3>

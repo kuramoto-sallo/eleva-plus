@@ -26,7 +26,7 @@ test("etapa 1 mostra os erros com aria-invalid e resumo", async ({ page }) => {
   await expect(page.getByText("Etapa 1 de 4")).toBeVisible();
 });
 
-test("percorre as 4 etapas e bloqueia idade e formatura fora das regras", async ({ page }) => {
+test("percorre as 4 etapas, bloqueia idade fora da regra e aceita formatura até 2029", async ({ page }) => {
   await page.goto("/#inscricao");
   await page.locator("form").getByLabel("Nome completo").fill("Maria Teste da Silva");
   await page.locator("form").getByLabel("Data de nascimento").fill("2012-12-31");
@@ -45,13 +45,13 @@ test("percorre as 4 etapas e bloqueia idade e formatura fora das regras", async 
   await page.locator("form").getByLabel("Instituição de ensino").fill("Universidade Exemplo");
   await page.locator("form").getByLabel("Curso").fill("Administração");
   await page.locator("form").getByLabel("Semestre/período atual").selectOption("5");
+  await expect(page.locator("form").getByLabel("Ano").locator("option:not([value=''])")).toHaveText([
+    "2027",
+    "2028",
+    "2029",
+  ]);
   await page.locator("form").getByLabel("Mês").selectOption("6");
-  await page.locator("form").getByLabel("Ano").selectOption("2027");
-  await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(page.locator("form").getByRole("alert")).toContainText("entre dezembro de 2027 e dezembro de 2028");
-  await expect(page.locator("form").getByLabel("Ano").locator("option:not([value=''])")).toHaveText(["2027", "2028"]);
-
-  await page.locator("form").getByLabel("Mês").selectOption("12");
+  await page.locator("form").getByLabel("Ano").selectOption("2029");
   await page.getByRole("button", { name: "Continuar" }).click();
 
   await expect(page.locator("form").getByRole("heading", { name: "Interesses e currículo" })).toBeFocused();

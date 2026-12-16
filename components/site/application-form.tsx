@@ -426,7 +426,7 @@ export function ApplicationForm({ turnstileSiteKey }: { turnstileSiteKey: string
                 <span className="sr-only">(obrigatório)</span>
               </legend>
               <p className="text-muted-foreground -mt-1 text-sm" id="graduation-dica">
-                O programa dura 12 meses, por isso a formatura precisa ser entre dezembro de 2027 e dezembro de 2028.
+                Quando você prevê se formar? Aceitamos formaturas de janeiro de 2027 a dezembro de 2029.
               </p>
               <div className="grid grid-cols-2 gap-4">
                 <Field id="graduationMonth" label="Mês" required error={err("graduationMonth")}>
