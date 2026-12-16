@@ -94,6 +94,9 @@ select lives_ok(
   'formatura em dez/2029 é aceita'
 );
 
+-- As duas inscrições acima só servem para provar a regra; tira para não mudar as contagens abaixo.
+delete from public.applications where email in ('jun2027@teste.local', 'dez2029@teste.local');
+
 select throws_ok(
   $$ insert into public.applications (process_id, full_name, email, phone, city, state, institution,
        course, semester, graduation_month, graduation_year, interest_area, availability, resume_path,
