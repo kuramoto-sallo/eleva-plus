@@ -52,11 +52,15 @@ describe("applicationSchema", () => {
     expect(personalSchema.safeParse({ ...valid, state: "XX" }).success).toBe(false);
   });
 
-  it("recusa formatura antes de dezembro de 2027", () => {
-    const r = educationSchema.safeParse({ ...valid, graduationMonth: "11", graduationYear: "2027" });
+  it("aceita formatura em qualquer mês de 2027", () => {
+    expect(educationSchema.safeParse({ ...valid, graduationMonth: "1", graduationYear: "2027" }).success).toBe(true);
+  });
+
+  it("recusa formatura depois de 2029", () => {
+    const r = educationSchema.safeParse({ ...valid, graduationMonth: "1", graduationYear: "2030" });
     expect(r.success).toBe(false);
     if (r.success) return;
-    expect(r.error.issues[0].path).toEqual(["graduationMonth"]);
+    expect(r.error.issues[0].path).toEqual(["graduationYear"]);
   });
 
   it("aceita formatura em 2028 em qualquer mês", () => {
@@ -108,14 +112,18 @@ describe("applicationSchema", () => {
     });
   });
 
-  it("aceita formatura de dez/2027 a dez/2028 e recusa fora disso", () => {
+  it("aceita formatura de jan/2027 a dez/2029 e recusa fora disso", () => {
     const grad = (graduationMonth: string, graduationYear: string) =>
       applicationSchema.safeParse({ ...valid, graduationMonth, graduationYear }).success;
     expect(grad("12", "2027")).toBe(true);
     expect(grad("1", "2028")).toBe(true);
     expect(grad("12", "2028")).toBe(true);
-    expect(grad("11", "2027")).toBe(false);
-    expect(grad("1", "2029")).toBe(false);
+    expect(grad("1", "2027")).toBe(true);
+    expect(grad("11", "2027")).toBe(true);
+    expect(grad("1", "2029")).toBe(true);
+    expect(grad("12", "2029")).toBe(true);
+    expect(grad("12", "2026")).toBe(false);
+    expect(grad("1", "2030")).toBe(false);
   });
 });
 

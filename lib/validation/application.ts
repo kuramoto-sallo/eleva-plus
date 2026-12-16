@@ -63,10 +63,13 @@ export const MONTHS = [
   "Dezembro",
 ] as const;
 
-/** Formatura de dez/2027 (decisão de 26/11/2026) a dez/2028 (decisão de 30/11/2026). */
-export const GRADUATION_MIN = { year: 2027, month: 12 } as const;
-export const GRADUATION_MAX = { year: 2028, month: 12 } as const;
-export const GRADUATION_YEARS = [2027, 2028] as const;
+/**
+ * Formatura de jan/2027 a dez/2029 (decisão de 16/12/2026): a data é perguntada, mas não barra a candidatura.
+ * Qualquer mês dos anos da lista é aceito.
+ */
+export const GRADUATION_YEARS = [2027, 2028, 2029] as const;
+export const GRADUATION_MIN_YEAR = GRADUATION_YEARS[0];
+export const GRADUATION_MAX_YEAR = GRADUATION_YEARS[GRADUATION_YEARS.length - 1];
 
 export const RESUME_MAX_BYTES = 10 * 1024 * 1024;
 export const RESUME_MIME_TYPES = ["application/pdf"] as const;
@@ -123,26 +126,13 @@ export const personalSchema = z.object({
   state: z.enum(UFS, required("Escolha o estado.")),
 });
 
-export const educationSchema = z
-  .object({
-    institution: text(2, 120, "Informe a instituição de ensino.", "A instituição"),
-    course: text(2, 120, "Informe seu curso.", "O curso"),
-    semester: intFromSelect("Escolha o semestre.").pipe(z.number().min(1).max(10)),
-    graduationMonth: intFromSelect("Escolha o mês.").pipe(z.number().min(1).max(12)),
-    graduationYear: intFromSelect("Escolha o ano.").pipe(z.number().min(GRADUATION_MIN.year).max(GRADUATION_MAX.year)),
-  })
-  .refine(
-    (v) => {
-      const ym = v.graduationYear * 100 + v.graduationMonth;
-      return (
-        ym >= GRADUATION_MIN.year * 100 + GRADUATION_MIN.month && ym <= GRADUATION_MAX.year * 100 + GRADUATION_MAX.month
-      );
-    },
-    {
-      path: ["graduationMonth"],
-      message: "A formatura precisa ser entre dezembro de 2027 e dezembro de 2028.",
-    },
-  );
+export const educationSchema = z.object({
+  institution: text(2, 120, "Informe a instituição de ensino.", "A instituição"),
+  course: text(2, 120, "Informe seu curso.", "O curso"),
+  semester: intFromSelect("Escolha o semestre.").pipe(z.number().min(1).max(10)),
+  graduationMonth: intFromSelect("Escolha o mês.").pipe(z.number().min(1).max(12)),
+  graduationYear: intFromSelect("Escolha o ano.").pipe(z.number().min(GRADUATION_MIN_YEAR).max(GRADUATION_MAX_YEAR)),
+});
 
 export const interestsSchema = z.object({
   interestArea: z.enum(

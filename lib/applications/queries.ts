@@ -86,6 +86,7 @@ function applyFilters<Q extends Filterable<Q>>(query: Q, f: ApplicationFilters):
   if (f.graduation === "2027") q = q.eq("graduation_year", 2027);
   if (f.graduation === "2028-1") q = q.eq("graduation_year", 2028).lte("graduation_month", 6);
   if (f.graduation === "2028-2") q = q.eq("graduation_year", 2028).gte("graduation_month", 7);
+  if (f.graduation === "2029") q = q.eq("graduation_year", 2029);
   // sanitizeSearch já tirou vírgulas, parênteses e curingas: não dá para injetar filtro.
   if (f.search) q = q.or(`full_name.ilike.%${f.search}%,email.ilike.%${f.search}%,course.ilike.%${f.search}%`);
   return q;

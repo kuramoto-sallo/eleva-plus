@@ -20,7 +20,7 @@ aprovada pelo jurídico em 26/11/2026.
 | 2. Formação       | Instituição de ensino     | `institution`                         | 2 a 120 caracteres                                                        |
 |                   | Curso                     | `course`                              | texto livre, 2 a 120 caracteres                                           |
 |                   | Semestre/período atual    | `semester`                            | 1 a 10                                                                    |
-|                   | Previsão de conclusão     | `graduation_month`, `graduation_year` | de dez/2027 a dez/2028 (limite final desde 30/11/2026)                    |
+|                   | Previsão de conclusão     | `graduation_month`, `graduation_year` | qualquer mês de 2027 a 2029, não barra a inscrição (desde 16/12/2026)     |
 | 3. Interesses     | Área de interesse         | `interest_area`                       | uma macroárea: Operações, Produto, Mercado, Gestão                        |
 |                   | Disponibilidade           | `availability`                        | Manhã ou Tarde (turno fixo de 6 h)                                        |
 |                   | LinkedIn (opcional)       | `linkedin_url`                        | começa com `https://linkedin.com/` ou `https://www.linkedin.com/`         |

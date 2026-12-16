@@ -1,7 +1,7 @@
 -- Regras de acesso das inscrições (CLAUDE.md, regras de segurança 1 a 3).
 -- Rode com: npx supabase test db
 begin;
-select plan(34);
+select plan(36);
 
 -- ---------------------------------------------------------------------------
 -- Dados fictícios (como postgres, que ignora a RLS)
@@ -55,11 +55,11 @@ select throws_ok(
        course, semester, graduation_month, graduation_year, interest_area, availability, resume_path,
        video_url, consent_version, consent_at, birth_date)
      values ('00000000-0000-0000-0000-0000000000f1', 'Formatura Cedo', 'cedo@teste.local', '62999999999',
-       'Goiânia', 'GO', 'UFG', 'Direito', 9, 6, 2027, 'mercado', 'tarde', 'x/cv.pdf',
+       'Goiânia', 'GO', 'UFG', 'Direito', 9, 12, 2026, 'mercado', 'tarde', 'x/cv.pdf',
        'https://youtu.be/x', 'v1', now(), date '2004-05-10') $$,
   '23514',
   null,
-  'formatura antes de dez/2027 é recusada'
+  'formatura antes de 2027 é recusada'
 );
 
 select throws_ok(
@@ -67,12 +67,35 @@ select throws_ok(
        course, semester, graduation_month, graduation_year, interest_area, availability, resume_path,
        video_url, consent_version, consent_at, birth_date)
      values ('00000000-0000-0000-0000-0000000000f1', 'Formatura Tarde', 'tarde@teste.local', '62999999999',
-       'Goiânia', 'GO', 'UFG', 'Direito', 3, 1, 2029, 'mercado', 'tarde', 'x/cv.pdf',
+       'Goiânia', 'GO', 'UFG', 'Direito', 3, 1, 2030, 'mercado', 'tarde', 'x/cv.pdf',
        'https://youtu.be/x', 'v1', now(), date '2004-05-10') $$,
   '23514',
   null,
-  'formatura depois de dez/2028 é recusada'
+  'formatura depois de dez/2029 é recusada'
 );
+
+select lives_ok(
+  $$ insert into public.applications (process_id, full_name, email, phone, city, state, institution,
+       course, semester, graduation_month, graduation_year, interest_area, availability, resume_path,
+       video_url, consent_version, consent_at, birth_date)
+     values ('00000000-0000-0000-0000-0000000000f1', 'Formatura Jun 2027', 'jun2027@teste.local', '62999999999',
+       'Goiânia', 'GO', 'UFG', 'Direito', 9, 6, 2027, 'mercado', 'tarde', 'x/cv.pdf',
+       'https://youtu.be/x', 'v1', now(), date '2004-05-10') $$,
+  'formatura em qualquer mês de 2027 é aceita'
+);
+
+select lives_ok(
+  $$ insert into public.applications (process_id, full_name, email, phone, city, state, institution,
+       course, semester, graduation_month, graduation_year, interest_area, availability, resume_path,
+       video_url, consent_version, consent_at, birth_date)
+     values ('00000000-0000-0000-0000-0000000000f1', 'Formatura Dez 2029', 'dez2029@teste.local', '62999999999',
+       'Goiânia', 'GO', 'UFG', 'Direito', 1, 12, 2029, 'mercado', 'tarde', 'x/cv.pdf',
+       'https://youtu.be/x', 'v1', now(), date '2004-05-10') $$,
+  'formatura em dez/2029 é aceita'
+);
+
+-- As duas inscrições acima só servem para provar a regra; tira para não mudar as contagens abaixo.
+delete from public.applications where email in ('jun2027@teste.local', 'dez2029@teste.local');
 
 select throws_ok(
   $$ insert into public.applications (process_id, full_name, email, phone, city, state, institution,
