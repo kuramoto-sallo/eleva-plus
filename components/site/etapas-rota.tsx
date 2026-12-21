@@ -18,7 +18,7 @@ import { SectionHeading } from "./section";
 // anda numa barra acima deles e carimba o cartão da vez. Sem palco preso nem 3 telas de rolagem.
 
 const STEPS = [
-  { icon: Send, title: "Inscrição", text: "Formulário neste site, com currículo e um vídeo de até 1 minuto." },
+  { icon: Send, title: "Inscrição", text: "Formulário neste site, com seus dados e o currículo em PDF." },
   { icon: MonitorCheck, title: "Testes Mindsight", text: "Avaliação comportamental, cognitiva e de fit cultural." },
   {
     icon: Factory,

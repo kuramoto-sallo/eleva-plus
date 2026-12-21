@@ -1,7 +1,7 @@
 -- Regras de acesso das inscrições (CLAUDE.md, regras de segurança 1 a 3).
 -- Rode com: npx supabase test db
 begin;
-select plan(36);
+select plan(37);
 
 -- ---------------------------------------------------------------------------
 -- Dados fictícios (como postgres, que ignora a RLS)
@@ -39,15 +39,27 @@ select is(
   'inscrição nova registra o status inicial no histórico'
 );
 
+select lives_ok(
+  $$ insert into public.applications (id, process_id, full_name, email, phone, city, state, institution,
+       course, semester, graduation_month, graduation_year, interest_area, availability, resume_path,
+       consent_version, consent_at, birth_date)
+     values ('00000000-0000-0000-0000-00000000aa09', '00000000-0000-0000-0000-0000000000f1', 'Sem Video',
+       'semvideo@teste.local', '62999999999', 'Goiânia', 'GO', 'UFG', 'Direito', 3, 12, 2028, 'mercado', 'tarde',
+       'x/cv.pdf', 'v1', now(), date '2004-05-10') $$,
+  'inscrição sem vídeo é aceita (vídeo deixou de ser pedido em 21/12/2026)'
+);
+delete from public.applications where id = '00000000-0000-0000-0000-00000000aa09';
+
 select throws_ok(
   $$ insert into public.applications (process_id, full_name, email, phone, city, state, institution,
        course, semester, graduation_month, graduation_year, interest_area, availability, resume_path,
-       consent_version, consent_at, birth_date)
-     values ('00000000-0000-0000-0000-0000000000f1', 'Sem Video', 'semvideo@teste.local', '62999999999',
-       'Goiânia', 'GO', 'UFG', 'Direito', 3, 12, 2028, 'mercado', 'tarde', 'x/cv.pdf', 'v1', now(), date '2004-05-10') $$,
+       video_path, video_url, consent_version, consent_at, birth_date)
+     values ('00000000-0000-0000-0000-0000000000f1', 'Dois Videos', 'doisvideos@teste.local', '62999999999',
+       'Goiânia', 'GO', 'UFG', 'Direito', 3, 12, 2028, 'mercado', 'tarde', 'x/cv.pdf', 'x/video.mp4',
+       'https://youtu.be/abc', 'v1', now(), date '2004-05-10') $$,
   '23514',
   null,
-  'vídeo é obrigatório (upload ou link)'
+  'inscrição antiga não pode ter arquivo e link de vídeo ao mesmo tempo'
 );
 
 select throws_ok(

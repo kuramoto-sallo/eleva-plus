@@ -47,8 +47,7 @@ export default function Home() {
             large
           />
           <p className="text-ink-muted mx-auto mt-4 max-w-2xl text-center text-sm">
-            A inscrição tem 4 etapas e leva cerca de 10 minutos. Tenha à mão seu currículo em PDF e o vídeo (ou o link
-            dele no YouTube).
+            A inscrição tem 3 etapas e leva cerca de 5 minutos. Tenha à mão seu currículo em PDF.
           </p>
           <div className="text-foreground mt-12">
             <ApplicationForm turnstileSiteKey={turnstileSiteKey()} />

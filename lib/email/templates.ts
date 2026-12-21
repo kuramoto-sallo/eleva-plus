@@ -242,7 +242,7 @@ const REJECTION: Partial<Record<ApplicationStatus, Message>> = {
     stamp: "Obrigado",
     tone: "close",
     body: [
-      "Agradecemos muito o seu interesse no Programa de Estágio do Grupo Sallo e o cuidado com a sua inscrição, o currículo e o vídeo.",
+      "Agradecemos muito o seu interesse no Programa de Estágio do Grupo Sallo e o cuidado com a sua inscrição e o seu currículo.",
       "Recebemos muitas inscrições nesta turma e, depois de analisar todas com atenção, a sua não seguirá para a próxima fase desta vez.",
       "Essa decisão não mede o seu potencial: ela reflete o perfil que buscamos para as vagas desta turma. Vai ser um prazer receber a sua inscrição em uma próxima edição. Desejamos muito sucesso na sua caminhada.",
     ],

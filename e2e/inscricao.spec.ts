@@ -23,10 +23,10 @@ test("etapa 1 mostra os erros com aria-invalid e resumo", async ({ page }) => {
   const alert = page.locator("form").getByRole("alert");
   await expect(alert).toContainText("Nome completo");
   await expect(page.locator("form").getByLabel("Nome completo")).toHaveAttribute("aria-invalid", "true");
-  await expect(page.getByText("Etapa 1 de 4")).toBeVisible();
+  await expect(page.getByText("Etapa 1 de 3")).toBeVisible();
 });
 
-test("percorre as 4 etapas, bloqueia idade fora da regra e aceita formatura até 2029", async ({ page }) => {
+test("percorre as 3 etapas, bloqueia idade fora da regra e aceita formatura até 2029", async ({ page }) => {
   await page.goto("/#inscricao");
   await page.locator("form").getByLabel("Nome completo").fill("Maria Teste da Silva");
   await page.locator("form").getByLabel("Data de nascimento").fill("2012-12-31");
@@ -54,7 +54,7 @@ test("percorre as 4 etapas, bloqueia idade fora da regra e aceita formatura até
   await page.locator("form").getByLabel("Ano").selectOption("2029");
   await page.getByRole("button", { name: "Continuar" }).click();
 
-  await expect(page.locator("form").getByRole("heading", { name: "Interesses e currículo" })).toBeFocused();
+  await expect(page.locator("form").getByRole("heading", { name: "Interesses, currículo e envio" })).toBeFocused();
   await page
     .locator("form")
     .getByLabel(/Operações/)
@@ -68,11 +68,8 @@ test("percorre as 4 etapas, bloqueia idade fora da regra e aceita formatura até
       mimeType: "application/pdf",
       buffer: Buffer.from("%PDF-1.4 teste"),
     });
-  await page.getByRole("button", { name: "Continuar" }).click();
-
-  await expect(page.locator("form").getByRole("heading", { name: "Vídeo e envio" })).toBeFocused();
-  await page.locator("form").getByLabel("Link do YouTube").check();
-  await page.locator("form").getByLabel("Link do vídeo no YouTube").fill("https://youtu.be/teste");
+  // O vídeo não é mais pedido (21/12/2026).
+  await expect(page.locator("form").getByText(/v[íi]deo/i)).toHaveCount(0);
   await page
     .locator("form")
     .getByLabel(/Li e aceito/)

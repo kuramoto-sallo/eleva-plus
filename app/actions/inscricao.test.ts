@@ -88,10 +88,8 @@ const data = {
   linkedinUrl: "",
   birthDate: "2004-05-10",
   consent: true,
-  videoMode: "upload",
 };
 const resume = { name: "cv.pdf", type: "application/pdf", size: 2000 };
-const video = { name: "v.mp4", type: "video/mp4", size: 5000 };
 
 beforeEach(() => {
   turnstile.mockReset().mockResolvedValue(true);
@@ -108,46 +106,53 @@ beforeEach(() => {
 });
 
 describe("startApplication", () => {
-  it("devolve URLs assinadas com caminhos fixos para currículo e vídeo", async () => {
-    const r = await startApplication({ data, resume, video, turnstileToken: "t" });
+  it("devolve a URL assinada com caminho fixo só para o currículo", async () => {
+    const r = await startApplication({ data, resume, turnstileToken: "t" });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.uploads.map((u) => u.path)).toEqual([
-      `${state.processId}/${r.applicationId}/curriculo.pdf`,
-      `${state.processId}/${r.applicationId}/video.mp4`,
-    ]);
+    expect(r.upload.path).toBe(`${state.processId}/${r.applicationId}/curriculo.pdf`);
+  });
+
+  it("ignora campos de vídeo de uma página antiga", async () => {
+    const r = await startApplication({
+      data: { ...data, videoMode: "link", videoUrl: "https://youtu.be/abc" },
+      resume,
+      video: { name: "v.mp4", type: "video/mp4", size: 5000 },
+      turnstileToken: "t",
+    });
+    expect(r.ok).toBe(true);
   });
 
   it("recusa dados inválidos antes de tocar no banco", async () => {
-    const r = await startApplication({ data: { ...data, state: "XX" }, resume, video, turnstileToken: "t" });
+    const r = await startApplication({ data: { ...data, state: "XX" }, resume, turnstileToken: "t" });
     expect(r).toEqual({ ok: false, message: "Revise os campos do formulário." });
     expect(turnstile).not.toHaveBeenCalled();
   });
 
   it("recusa currículo que não é PDF ou é grande demais", async () => {
+    expect((await startApplication({ data, resume: { ...resume, name: "cv.exe" }, turnstileToken: "t" })).ok).toBe(
+      false,
+    );
     expect(
-      (await startApplication({ data, resume: { ...resume, name: "cv.exe" }, video, turnstileToken: "t" })).ok,
-    ).toBe(false);
-    expect(
-      (await startApplication({ data, resume: { ...resume, size: 11 * 1024 * 1024 }, video, turnstileToken: "t" })).ok,
+      (await startApplication({ data, resume: { ...resume, size: 11 * 1024 * 1024 }, turnstileToken: "t" })).ok,
     ).toBe(false);
   });
 
   it("aplica o limite de envios por IP", async () => {
     state.rateAllowed = false;
-    const r = await startApplication({ data, resume, video, turnstileToken: "t" });
+    const r = await startApplication({ data, resume, turnstileToken: "t" });
     expect(r.ok).toBe(false);
     expect(turnstile).not.toHaveBeenCalled();
   });
 
   it("exige o captcha válido", async () => {
     turnstile.mockResolvedValue(false);
-    expect((await startApplication({ data, resume, video, turnstileToken: "t" })).ok).toBe(false);
+    expect((await startApplication({ data, resume, turnstileToken: "t" })).ok).toBe(false);
   });
 
   it("recusa quando não há processo aberto", async () => {
     state.processId = null;
-    const r = await startApplication({ data, resume, video, turnstileToken: "t" });
+    const r = await startApplication({ data, resume, turnstileToken: "t" });
     expect(r).toEqual({ ok: false, message: "As inscrições não estão abertas no momento." });
   });
 });
@@ -155,11 +160,10 @@ describe("startApplication", () => {
 describe("finishApplication", () => {
   const appId = "22222222-2222-4222-8222-222222222222";
   const cvPath = () => `${state.processId}/${appId}/curriculo.pdf`;
-  const vPath = () => `${state.processId}/${appId}/video.mp4`;
 
   it("grava a inscrição com consentimento e manda o e-mail", async () => {
-    state.fileHeads = { [cvPath()]: "%PDF-1.7 ...", [vPath()]: "\0\0\0\x20ftypisom...." };
-    const r = await finishApplication({ applicationId: appId, data, videoMime: "video/mp4" });
+    state.fileHeads = { [cvPath()]: "%PDF-1.7 ..." };
+    const r = await finishApplication({ applicationId: appId, data });
     expect(r).toEqual({ ok: true });
     const row = state.inserted[0];
     expect(row).toMatchObject({
@@ -168,32 +172,32 @@ describe("finishApplication", () => {
       phone: "62999990000",
       semester: 5,
       resume_path: cvPath(),
-      video_path: vPath(),
-      video_url: null,
     });
+    expect(row).not.toHaveProperty("video_path");
+    expect(row).not.toHaveProperty("video_url");
     expect(row.consent_version).toBeTruthy();
     expect(row.consent_at).toBeTruthy();
     expect(sendEmail).toHaveBeenCalledOnce();
   });
 
-  it("apaga os arquivos e recusa um 'PDF' que não é PDF", async () => {
-    state.fileHeads = { [cvPath()]: "MZ\x90\0 executável", [vPath()]: "\0\0\0\x20ftypisom...." };
-    const r = await finishApplication({ applicationId: appId, data, videoMime: "video/mp4" });
+  it("apaga o currículo e recusa um 'PDF' que não é PDF", async () => {
+    state.fileHeads = { [cvPath()]: "MZ\x90\0 executável" };
+    const r = await finishApplication({ applicationId: appId, data });
     expect(r.ok).toBe(false);
     expect(state.inserted).toHaveLength(0);
-    expect(state.removed[0]).toEqual([cvPath(), vPath()]);
+    expect(state.removed[0]).toEqual([cvPath()]);
   });
 
-  it("recusa quando os arquivos não foram enviados", async () => {
-    const r = await finishApplication({ applicationId: appId, data, videoMime: "video/mp4" });
+  it("recusa quando o currículo não foi enviado", async () => {
+    const r = await finishApplication({ applicationId: appId, data });
     expect(r.ok).toBe(false);
     expect(state.inserted).toHaveLength(0);
   });
 
   it("e-mail repetido no mesmo processo vira mensagem clara e apaga os arquivos", async () => {
-    state.fileHeads = { [cvPath()]: "%PDF-1.7 ...", [vPath()]: "\0\0\0\x20ftypisom...." };
+    state.fileHeads = { [cvPath()]: "%PDF-1.7 ..." };
     state.insertError = { code: "23505" };
-    const r = await finishApplication({ applicationId: appId, data, videoMime: "video/mp4" });
+    const r = await finishApplication({ applicationId: appId, data });
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.message).toContain("Já recebemos uma inscrição");
@@ -203,13 +207,13 @@ describe("finishApplication", () => {
 
   it("reenvio de uma inscrição já gravada responde sucesso sem apagar os arquivos", async () => {
     state.existing = true;
-    const r = await finishApplication({ applicationId: appId, data, videoMime: "video/mp4" });
+    const r = await finishApplication({ applicationId: appId, data });
     expect(r).toEqual({ ok: true });
     expect(state.removed).toHaveLength(0);
     expect(state.inserted).toHaveLength(0);
   });
 
   it("recusa id que não é UUID", async () => {
-    expect((await finishApplication({ applicationId: "../outro", data, videoMime: null })).ok).toBe(false);
+    expect((await finishApplication({ applicationId: "../outro", data })).ok).toBe(false);
   });
 });

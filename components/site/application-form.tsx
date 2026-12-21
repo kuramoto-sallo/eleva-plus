@@ -3,14 +3,13 @@
 import * as React from "react";
 import Link from "next/link";
 import { unstable_isUnrecognizedActionError } from "next/navigation";
-import { useForm, useWatch, type FieldPath } from "react-hook-form";
+import { useForm, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   applicationSchema,
   checkResume,
-  checkVideo,
   GRADUATION_YEARS,
   MACRO_AREAS,
   MONTHS,
@@ -28,18 +27,19 @@ import { submitApplication } from "@/lib/applications/submit-client";
 const STAGE_LABELS = {
   preparando: "Preparando o envio…",
   curriculo: "Enviando o currículo…",
-  video: "Enviando o vídeo… (pode levar alguns minutos)",
   finalizando: "Finalizando a inscrição…",
 } as const;
 type Stage = keyof typeof STAGE_LABELS;
 
-type StepField = FieldPath<ApplicationInput> | "resume" | "videoFile";
+type StepField = FieldPath<ApplicationInput> | "resume";
 
 const STEPS: { title: string; fields: StepField[] }[] = [
   { title: "Dados pessoais", fields: ["fullName", "birthDate", "email", "phone", "city", "state"] },
   { title: "Formação", fields: ["institution", "course", "semester", "graduationMonth", "graduationYear"] },
-  { title: "Interesses e currículo", fields: ["interestArea", "availability", "linkedinUrl", "resume"] },
-  { title: "Vídeo e envio", fields: ["videoMode", "videoUrl", "videoFile", "consent"] },
+  {
+    title: "Interesses, currículo e envio",
+    fields: ["interestArea", "availability", "linkedinUrl", "resume", "consent"],
+  },
 ];
 
 const FIELD_LABELS: Record<StepField, string> = {
@@ -58,40 +58,21 @@ const FIELD_LABELS: Record<StepField, string> = {
   availability: "Disponibilidade",
   linkedinUrl: "LinkedIn",
   resume: "Currículo",
-  videoMode: "Vídeo",
-  videoUrl: "Link do vídeo",
-  videoFile: "Arquivo do vídeo",
   consent: "Política de Privacidade",
 };
 
 /** Campos de rádio/caixa recebem foco no grupo; os demais no próprio campo. */
-const GROUP_FIELDS = new Set<StepField>(["interestArea", "availability", "videoMode"]);
+const GROUP_FIELDS = new Set<StepField>(["interestArea", "availability"]);
 const fieldDomId = (f: StepField) => (GROUP_FIELDS.has(f) ? `${f}-grupo` : f);
 
 /** Mostrada quando um novo deploy entrou no ar depois que a página abriu. */
 const STALE_PAGE_MESSAGE =
   "O site foi atualizado enquanto você preenchia e a inscrição não foi enviada. Recarregue a página e envie de novo.";
 
-function readVideoDuration(file: File): Promise<number | undefined> {
-  return new Promise((resolve) => {
-    const url = URL.createObjectURL(file);
-    const video = document.createElement("video");
-    video.preload = "metadata";
-    const done = (value: number | undefined) => {
-      URL.revokeObjectURL(url);
-      resolve(value);
-    };
-    video.onloadedmetadata = () => done(Number.isFinite(video.duration) ? video.duration : undefined);
-    video.onerror = () => done(undefined);
-    video.src = url;
-  });
-}
-
 export function ApplicationForm({ turnstileSiteKey }: { turnstileSiteKey: string }) {
   const [step, setStep] = React.useState(0);
   const [resume, setResume] = React.useState<File | null>(null);
-  const [video, setVideo] = React.useState<{ file: File; duration?: number } | null>(null);
-  const [fileErrors, setFileErrors] = React.useState<Partial<Record<"resume" | "videoFile", string>>>({});
+  const [fileErrors, setFileErrors] = React.useState<Partial<Record<"resume", string>>>({});
   const [summary, setSummary] = React.useState<{ field: StepField; message: string }[]>([]);
   const [status, setStatus] = React.useState<"idle" | "sending" | "sent" | "error">("idle");
   const [serverMessage, setServerMessage] = React.useState<string>();
@@ -115,13 +96,11 @@ export function ApplicationForm({ turnstileSiteKey }: { turnstileSiteKey: string
       institution: "",
       course: "",
       linkedinUrl: "",
-      videoMode: "upload",
     },
   });
   const { register, formState, trigger, getFieldState } = form;
   const phoneField = register("phone");
   const errors = formState.errors as Partial<Record<StepField, { message?: string }>>;
-  const videoMode = useWatch({ control: form.control, name: "videoMode" });
 
   // Ao trocar de etapa, o foco vai para o título da etapa (leitores de tela anunciam a mudança).
   React.useEffect(() => {
@@ -142,24 +121,19 @@ export function ApplicationForm({ turnstileSiteKey }: { turnstileSiteKey: string
       const r = checkResume(resume);
       next.resume = r.ok ? undefined : r.message;
     }
-    if (fields.includes("videoFile")) {
-      const v =
-        form.getValues("videoMode") === "upload" ? checkVideo(video?.file, video?.duration) : { ok: true as const };
-      next.videoFile = v.ok ? undefined : v.message;
-    }
     setFileErrors(next);
     return next;
   }
 
   async function validateStep(index: number) {
     const fields = STEPS[index].fields;
-    const formFields = fields.filter((f): f is FieldPath<ApplicationInput> => f !== "resume" && f !== "videoFile");
+    const formFields = fields.filter((f): f is FieldPath<ApplicationInput> => f !== "resume");
     await trigger(formFields);
     const files = validateFiles(fields);
     const problems: { field: StepField; message: string }[] = [];
     for (const f of fields) {
-      if (f === "resume" || f === "videoFile") {
-        if (files[f]) problems.push({ field: f, message: files[f]! });
+      if (f === "resume") {
+        if (files.resume) problems.push({ field: f, message: files.resume });
       } else {
         const message = getFieldState(f).error?.message;
         if (message) problems.push({ field: f, message });
@@ -187,12 +161,7 @@ export function ApplicationForm({ turnstileSiteKey }: { turnstileSiteKey: string
     setServerMessage(undefined);
     try {
       const values = form.getValues();
-      const result = await submitApplication(
-        values,
-        { resume, video: values.videoMode === "upload" ? (video?.file ?? null) : null },
-        turnstileToken,
-        setStage,
-      );
+      const result = await submitApplication(values, resume, turnstileToken, setStage);
       if (result.ok) setStatus("sent");
       else {
         setStatus("error");
@@ -247,7 +216,7 @@ export function ApplicationForm({ turnstileSiteKey }: { turnstileSiteKey: string
   }
 
   const isLast = step === STEPS.length - 1;
-  const err = (f: StepField) => (f === "resume" || f === "videoFile" ? fileErrors[f] : errors[f]?.message);
+  const err = (f: StepField) => (f === "resume" ? fileErrors.resume : errors[f]?.message);
 
   return (
     <form noValidate onSubmit={isLast ? handleFinalSubmit : (e) => (e.preventDefault(), void next())}>
@@ -520,70 +489,8 @@ export function ApplicationForm({ turnstileSiteKey }: { turnstileSiteKey: string
           </div>
         )}
 
-        {step === 3 && (
+        {step === 2 && (
           <div className="flex flex-col gap-6">
-            <div className="bg-secondary/60 rounded-md p-4">
-              <p className="font-semibold">Queremos conhecer você!</p>
-              <p className="text-muted-foreground mt-1 text-sm">
-                Grave um vídeo de até 1 minuto respondendo:{" "}
-                <strong className="text-foreground">
-                  “Qual peça de roupa conta uma história sobre você e por quê?”
-                </strong>
-              </p>
-            </div>
-            <ChoiceGroup name="videoMode" legend="Como você quer enviar o vídeo?" required error={err("videoMode")}>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Choice
-                  {...register("videoMode")}
-                  value="upload"
-                  label="Enviar arquivo"
-                  description="MP4, MOV ou WebM, até 50 MB"
-                />
-                <Choice
-                  {...register("videoMode")}
-                  value="link"
-                  label="Link do YouTube"
-                  description="Pode ser um vídeo não listado"
-                />
-              </div>
-            </ChoiceGroup>
-
-            {videoMode === "upload" ? (
-              <Field
-                id="videoFile"
-                label="Arquivo do vídeo"
-                required
-                error={err("videoFile")}
-                hint="Até 1 minuto e 50 MB."
-              >
-                {(a) => (
-                  <input
-                    {...a}
-                    type="file"
-                    accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
-                    className={cn(fieldBase, "h-auto py-3 file:mr-3 file:font-semibold")}
-                    onChange={async (e) => {
-                      const file = e.target.files?.[0] ?? null;
-                      const duration = file ? await readVideoDuration(file) : undefined;
-                      setVideo(file ? { file, duration } : null);
-                      const v = checkVideo(file, duration);
-                      setFileErrors((prev) => ({ ...prev, videoFile: v.ok ? undefined : v.message }));
-                    }}
-                  />
-                )}
-              </Field>
-            ) : (
-              <Field
-                id="videoUrl"
-                label="Link do vídeo no YouTube"
-                required
-                error={err("videoUrl")}
-                hint="Ex.: https://youtu.be/..."
-              >
-                {(a) => <input {...a} {...register("videoUrl")} type="url" inputMode="url" className={fieldBase} />}
-              </Field>
-            )}
-
             <div className="flex flex-col gap-3">
               <Choice
                 {...register("consent")}
