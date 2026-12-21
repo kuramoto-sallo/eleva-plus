@@ -3,9 +3,9 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { applicationSchema, CONSENT_VERSION, RESUME_MAX_BYTES, VIDEO_MAX_BYTES } from "@/lib/validation/application";
-import { CANDIDATE_BUCKET, resumePath, videoMimeFrom, videoPath, type VideoMime } from "@/lib/applications/storage";
-import { detectFileType, isAllowedResume, isAllowedVideo } from "@/lib/security/file-signature";
+import { applicationSchema, CONSENT_VERSION, RESUME_MAX_BYTES } from "@/lib/validation/application";
+import { CANDIDATE_BUCKET, resumePath } from "@/lib/applications/storage";
+import { detectFileType, isAllowedResume } from "@/lib/security/file-signature";
 import { clientIp, hashIp } from "@/lib/security/ip";
 import { verifyTurnstile } from "@/lib/security/turnstile";
 import { sendEmail } from "@/lib/email/send";
@@ -13,9 +13,10 @@ import { confirmationEmail } from "@/lib/email/templates";
 
 // Envio da inscrição em dois passos, sem o candidato tocar no banco:
 //  1. startApplication: valida tudo, confere captcha e limite de envios e devolve
-//     URLs assinadas para subir currículo e vídeo direto no bucket privado.
-//  2. finishApplication: confere os arquivos (tamanho e tipo real), grava a inscrição
+//     a URL assinada para subir o currículo direto no bucket privado.
+//  2. finishApplication: confere o arquivo (tamanho e tipo real), grava a inscrição
 //     com a chave secreta e manda o e-mail de confirmação.
+// O vídeo deixou de ser pedido em 21/12/2026; inscrições antigas podem ter video_path ou video_url.
 // Logs só com códigos de erro, nunca com dados pessoais (LGPD).
 
 type Fail = { ok: false; message: string };
@@ -33,7 +34,6 @@ const fileMetaSchema = z.object({
 const startSchema = z.object({
   data: z.unknown(),
   resume: fileMetaSchema,
-  video: fileMetaSchema.nullable(),
   turnstileToken: z.string().min(1).max(2048),
 });
 
@@ -41,7 +41,7 @@ export type StartResult =
   | {
       ok: true;
       applicationId: string;
-      uploads: { kind: "resume" | "video"; path: string; token: string }[];
+      upload: { path: string; token: string };
     }
   | Fail;
 
@@ -66,7 +66,7 @@ async function openProcessId(): Promise<string | null> {
 export async function startApplication(input: unknown): Promise<StartResult> {
   const parsedInput = startSchema.safeParse(input);
   if (!parsedInput.success) return fail("Revise os campos do formulário.");
-  const { resume, video, turnstileToken } = parsedInput.data;
+  const { resume, turnstileToken } = parsedInput.data;
 
   const parsed = applicationSchema.safeParse(parsedInput.data.data);
   if (!parsed.success) return fail("Revise os campos do formulário.");
@@ -75,12 +75,6 @@ export async function startApplication(input: unknown): Promise<StartResult> {
   // Tamanho e tipo informados (o tipo real é conferido no passo 2).
   if (resume.size > RESUME_MAX_BYTES || !resume.name.toLowerCase().endsWith(".pdf")) {
     return fail("O currículo precisa ser um PDF de até 10 MB.");
-  }
-  let videoMime: VideoMime | null = null;
-  if (application.videoMode === "upload") {
-    if (!video) return fail("Envie seu vídeo.");
-    videoMime = videoMimeFrom(video);
-    if (!videoMime || video.size > VIDEO_MAX_BYTES) return fail("O vídeo precisa ser MP4, MOV ou WebM de até 50 MB.");
   }
 
   const h = await headers();
@@ -104,22 +98,14 @@ export async function startApplication(input: unknown): Promise<StartResult> {
   if (!processId) return fail(CLOSED);
 
   const applicationId = crypto.randomUUID();
-  const targets: { kind: "resume" | "video"; path: string }[] = [
-    { kind: "resume", path: resumePath(processId, applicationId) },
-  ];
-  if (videoMime) targets.push({ kind: "video", path: videoPath(processId, applicationId, videoMime) });
-
-  const uploads: { kind: "resume" | "video"; path: string; token: string }[] = [];
-  for (const t of targets) {
-    const { data, error } = await supabase.storage.from(CANDIDATE_BUCKET).createSignedUploadUrl(t.path);
-    if (error || !data) {
-      console.error("inscricao.url_assinada", error?.name);
-      return fail(GENERIC_ERROR);
-    }
-    uploads.push({ ...t, token: data.token });
+  const path = resumePath(processId, applicationId);
+  const { data, error } = await supabase.storage.from(CANDIDATE_BUCKET).createSignedUploadUrl(path);
+  if (error || !data) {
+    console.error("inscricao.url_assinada", error?.name);
+    return fail(GENERIC_ERROR);
   }
 
-  return { ok: true, applicationId, uploads };
+  return { ok: true, applicationId, upload: { path, token: data.token } };
 }
 
 /** Lê os primeiros bytes do arquivo e o tamanho real direto do Storage. */
@@ -139,13 +125,12 @@ async function inspectFile(path: string) {
 const finishSchema = z.object({
   applicationId: z.uuid(),
   data: z.unknown(),
-  videoMime: z.enum(["video/mp4", "video/quicktime", "video/webm"]).nullable(),
 });
 
 export async function finishApplication(input: unknown): Promise<{ ok: true } | Fail> {
   const parsedInput = finishSchema.safeParse(input);
   if (!parsedInput.success) return fail("Revise os campos do formulário.");
-  const { applicationId, videoMime } = parsedInput.data;
+  const { applicationId } = parsedInput.data;
   const parsed = applicationSchema.safeParse(parsedInput.data.data);
   if (!parsed.success) return fail("Revise os campos do formulário.");
   const a = parsed.data;
@@ -161,24 +146,13 @@ export async function finishApplication(input: unknown): Promise<{ ok: true } | 
   if (existing) return { ok: true };
 
   const cvPath = resumePath(processId, applicationId);
-  const vPath = a.videoMode === "upload" && videoMime ? videoPath(processId, applicationId, videoMime) : null;
-  if (a.videoMode === "upload" && !vPath) return fail("Envie seu vídeo.");
-  const uploaded = [cvPath, ...(vPath ? [vPath] : [])];
-  const discard = () => supabase.storage.from(CANDIDATE_BUCKET).remove(uploaded);
+  const discard = () => supabase.storage.from(CANDIDATE_BUCKET).remove([cvPath]);
 
   const cv = await inspectFile(cvPath);
   if (!cv) return fail("Não encontramos o currículo enviado. Tente de novo.");
   if (!isAllowedResume(cv.type) || cv.size > RESUME_MAX_BYTES) {
     await discard();
     return fail("O currículo precisa ser um PDF de verdade, com até 10 MB.");
-  }
-  if (vPath) {
-    const v = await inspectFile(vPath);
-    if (!v) return fail("Não encontramos o vídeo enviado. Tente de novo.");
-    if (!isAllowedVideo(v.type) || v.size > VIDEO_MAX_BYTES) {
-      await discard();
-      return fail("O vídeo precisa ser MP4, MOV ou WebM, com até 50 MB.");
-    }
   }
 
   const { error } = await supabase.from("applications").insert({
@@ -199,8 +173,6 @@ export async function finishApplication(input: unknown): Promise<{ ok: true } | 
     availability: a.availability,
     linkedin_url: a.linkedinUrl ?? null,
     resume_path: cvPath,
-    video_path: vPath,
-    video_url: a.videoMode === "link" ? a.videoUrl : null,
     consent_version: CONSENT_VERSION,
     consent_at: new Date().toISOString(),
   });

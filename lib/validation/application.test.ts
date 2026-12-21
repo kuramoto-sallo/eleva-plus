@@ -2,12 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   applicationSchema,
   checkResume,
-  checkVideo,
   educationSchema,
   interestsSchema,
   personalSchema,
   RESUME_MAX_BYTES,
-  VIDEO_MAX_BYTES,
 } from "./application";
 
 // Dados fictícios (CLAUDE.md, LGPD).
@@ -27,8 +25,6 @@ const valid = {
   availability: "manha",
   linkedinUrl: "",
   consent: true,
-  videoMode: "link",
-  videoUrl: "https://youtu.be/abc123",
 } as const;
 
 describe("applicationSchema", () => {
@@ -83,9 +79,10 @@ describe("applicationSchema", () => {
     expect(interestsSchema.safeParse({ ...valid, linkedinUrl: "https://exemplo.com/teste" }).success).toBe(false);
   });
 
-  it("exige link do YouTube quando o vídeo é por link", () => {
-    expect(applicationSchema.safeParse({ ...valid, videoUrl: "https://vimeo.com/1" }).success).toBe(false);
-    expect(applicationSchema.safeParse({ ...valid, videoMode: "upload", videoUrl: undefined }).success).toBe(true);
+  it("não pede vídeo", () => {
+    expect(applicationSchema.safeParse(valid).success).toBe(true);
+    const r = applicationSchema.safeParse({ ...valid, videoMode: "link", videoUrl: "https://youtu.be/abc" });
+    expect(r.success && "videoUrl" in r.data).toBe(false);
   });
 
   it("exige consentimento", () => {
@@ -136,18 +133,5 @@ describe("checkResume", () => {
     expect(checkResume({ name: "cv.pdf", type: "application/pdf", size: RESUME_MAX_BYTES + 1 }).ok).toBe(false);
     expect(checkResume({ name: "cv.pdf", type: "application/pdf", size: 0 }).ok).toBe(false);
     expect(checkResume(null).ok).toBe(false);
-  });
-});
-
-describe("checkVideo", () => {
-  it("aceita MP4, MOV e WebM até 50 MB e 1 minuto", () => {
-    expect(checkVideo({ name: "v.mp4", type: "video/mp4", size: 1000 }, 59).ok).toBe(true);
-    expect(checkVideo({ name: "v.mov", type: "video/quicktime", size: 1000 }, 60.5).ok).toBe(true);
-    expect(checkVideo({ name: "v.webm", type: "video/webm", size: 1000 }).ok).toBe(true);
-  });
-  it("recusa vídeo longo, grande ou de outro tipo", () => {
-    expect(checkVideo({ name: "v.mp4", type: "video/mp4", size: 1000 }, 75).ok).toBe(false);
-    expect(checkVideo({ name: "v.mp4", type: "video/mp4", size: VIDEO_MAX_BYTES + 1 }).ok).toBe(false);
-    expect(checkVideo({ name: "v.avi", type: "video/x-msvideo", size: 1000 }).ok).toBe(false);
   });
 });

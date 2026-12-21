@@ -73,12 +73,9 @@ export const GRADUATION_MAX_YEAR = GRADUATION_YEARS[GRADUATION_YEARS.length - 1]
 
 export const RESUME_MAX_BYTES = 10 * 1024 * 1024;
 export const RESUME_MIME_TYPES = ["application/pdf"] as const;
-export const VIDEO_MAX_BYTES = 50 * 1024 * 1024; // limite do plano gratuito do Supabase (27/11/2026)
-export const VIDEO_MAX_SECONDS = 60;
-export const VIDEO_MIME_TYPES = ["video/mp4", "video/quicktime", "video/webm"] as const;
 
 /** Versão do texto de consentimento. Mude junto com o texto da Política de Privacidade. */
-export const CONSENT_VERSION = "2026-11-30";
+export const CONSENT_VERSION = "2026-12-21";
 
 const required = (message: string) => ({ error: message });
 
@@ -97,7 +94,6 @@ const intFromSelect = (message: string) =>
     .transform((v) => (typeof v === "number" ? v : v === "" ? NaN : Number(v)))
     .pipe(z.number(required(message)).int(message));
 
-export const YOUTUBE_URL = /^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\//;
 export const LINKEDIN_URL = /^https:\/\/(www\.)?linkedin\.com\//;
 
 /** Campos de texto e listas, por etapa. Arquivos ficam em `filesSchema`. */
@@ -152,28 +148,11 @@ export const consentSchema = z.object({
   consent: z.literal(true, required("Para se inscrever, aceite a Política de Privacidade.")),
 });
 
-/** Vídeo: upload próprio ou link do YouTube (um dos dois). */
-export const videoChoiceSchema = z.discriminatedUnion(
-  "videoMode",
-  [
-    z.object({ videoMode: z.literal("upload") }),
-    z.object({
-      videoMode: z.literal("link"),
-      videoUrl: z
-        .string(required("Cole o link do vídeo."))
-        .trim()
-        .regex(YOUTUBE_URL, "Use um link do YouTube (youtube.com ou youtu.be)."),
-    }),
-  ],
-  required("Escolha como enviar o vídeo."),
-);
-
-/** Dados que o servidor recebe (sem os arquivos, que sobem por URL assinada). */
+/** Dados que o servidor recebe (sem o currículo, que sobe por URL assinada). Vídeo não é mais pedido (21/12/2026). */
 export const applicationSchema = personalSchema
   .extend(interestsSchema.shape)
   .extend(consentSchema.shape)
-  .and(educationSchema)
-  .and(videoChoiceSchema);
+  .and(educationSchema);
 
 export type ApplicationInput = z.input<typeof applicationSchema>;
 export type Application = z.output<typeof applicationSchema>;
@@ -190,22 +169,5 @@ export function checkResume(file: { size: number; type: string; name: string } |
   if (!isPdf) return { ok: false, message: "O currículo precisa ser um arquivo PDF." };
   if (file.size > RESUME_MAX_BYTES) return { ok: false, message: "O currículo pode ter até 10 MB." };
   if (file.size === 0) return { ok: false, message: "O arquivo do currículo está vazio." };
-  return { ok: true };
-}
-
-export function checkVideo(
-  file: { size: number; type: string; name: string } | null | undefined,
-  durationSeconds?: number,
-): FileCheck {
-  if (!file) return { ok: false, message: "Envie seu vídeo." };
-  const ext = file.name.toLowerCase().split(".").pop() ?? "";
-  const typeOk = (VIDEO_MIME_TYPES as readonly string[]).includes(file.type) || ["mp4", "mov", "webm"].includes(ext);
-  if (!typeOk) return { ok: false, message: "O vídeo precisa ser MP4, MOV ou WebM." };
-  if (file.size > VIDEO_MAX_BYTES) return { ok: false, message: "O vídeo pode ter até 50 MB." };
-  if (file.size === 0) return { ok: false, message: "O arquivo do vídeo está vazio." };
-  // Margem de 1 s para arredondamento do navegador.
-  if (durationSeconds !== undefined && durationSeconds > VIDEO_MAX_SECONDS + 1) {
-    return { ok: false, message: "O vídeo pode ter até 1 minuto." };
-  }
   return { ok: true };
 }

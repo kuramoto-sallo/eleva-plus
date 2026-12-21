@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 
 // Texto aprovado pelo jurídico em 27/11/2026 (Claude Doc "ELEVE+ — Política de Privacidade").
 // Versão 30/11/2026 (data de nascimento no lugar da caixa "16 anos ou mais"): RASCUNHO, aguardando o jurídico.
+// Versão 21/12/2026 (o vídeo deixou de ser pedido; só o currículo é enviado): RASCUNHO, aguardando o jurídico.
 // Qualquer mudança aqui exige nova aprovação e nova CONSENT_VERSION (lib/validation/application.ts):
 // a versão aceita fica gravada em cada inscrição.
 
@@ -43,7 +44,7 @@ const DATA_ROWS = [
   ["Dados pessoais", "Nome completo, data de nascimento, e-mail, telefone/WhatsApp com DDD, cidade e estado"],
   ["Formação", "Instituição de ensino, curso, semestre atual e previsão de conclusão (mês e ano)"],
   ["Interesses", "Área de interesse, turno disponível (manhã ou tarde) e perfil do LinkedIn (opcional)"],
-  ["Arquivos", "Currículo em PDF e vídeo de até 1 minuto, enviado como arquivo ou como link do YouTube"],
+  ["Arquivos", "Currículo em PDF"],
   ["Registro do aceite", "Data e hora do aceite desta política e a versão do texto aceito"],
   [
     "Dados técnicos",
@@ -53,11 +54,10 @@ const DATA_ROWS = [
 ] as const;
 
 const PROCESSORS = [
-  ["Supabase", "Banco de dados e armazenamento de currículos e vídeos", "São Paulo, Brasil"],
+  ["Supabase", "Banco de dados e armazenamento de currículos", "São Paulo, Brasil"],
   ["Vercel", "Hospedagem do site", "Estados Unidos e outros países"],
   ["Resend", "Envio dos e-mails do processo", "Estados Unidos"],
   ["Cloudflare (Turnstile)", "Verificação anti-robô no envio", "Estados Unidos e outros países"],
-  ["YouTube (Google)", "Só se você escolher enviar o vídeo por link", "Conforme a política do Google"],
 ] as const;
 
 function Table({ head, rows }: { head: readonly string[]; rows: readonly (readonly string[])[] }) {
@@ -130,8 +130,8 @@ export default function PrivacyPage() {
           </p>
           <Table head={["Grupo", "Dados"]} rows={DATA_ROWS} />
           <p>
-            O vídeo e o currículo podem revelar sua imagem e sua voz. Pedimos que você não inclua neles dados sensíveis,
-            como saúde, religião ou opinião política, porque eles não são usados na seleção.
+            Pedimos que você não inclua no currículo dados sensíveis, como saúde, religião ou opinião política, porque
+            eles não são usados na seleção.
           </p>
 
           <H2>3. Para que usamos e com qual base legal</H2>
@@ -141,7 +141,7 @@ export default function PrivacyPage() {
             contrato de estágio.
           </p>
           <ul className="list-disc space-y-1 pl-6">
-            <li>Avaliar sua inscrição, currículo e vídeo nas fases do processo.</li>
+            <li>Avaliar sua inscrição e seu currículo nas fases do processo.</li>
             <li>
               Confirmar a idade mínima de 16 anos exigida pela Lei do Estágio (Lei 11.788/2008) e, se você tiver menos
               de 18 anos, preparar o termo de compromisso com o seu responsável legal. A data de nascimento não é usada
@@ -164,15 +164,15 @@ export default function PrivacyPage() {
           <H2>4. Com quem compartilhamos</H2>
           <p>
             Seus dados só são vistos pela equipe do RH do Grupo Sallo com acesso por convite. Cada acesso a uma
-            inscrição, currículo ou vídeo fica registrado. Para o site funcionar, usamos estes fornecedores
-            (operadores), que tratam os dados só conforme nossas instruções:
+            inscrição ou currículo fica registrado. Para o site funcionar, usamos estes fornecedores (operadores), que
+            tratam os dados só conforme nossas instruções:
           </p>
           <Table head={["Fornecedor", "Para quê", "Onde os dados ficam"]} rows={PROCESSORS} />
           <p>{TRANSFER_TEXT}</p>
 
           <H2>5. Por quanto tempo guardamos</H2>
           <p>
-            Apagamos todas as inscrições da turma, com currículos e vídeos,{" "}
+            Apagamos todas as inscrições da turma, com os currículos,{" "}
             <strong>30 dias depois do fim do processo seletivo</strong> (anúncio dos aprovados). A exclusão é
             automática, feita por uma rotina diária.
           </p>
@@ -206,7 +206,7 @@ export default function PrivacyPage() {
           <H2>7. Segurança, menores, cookies e mudanças</H2>
           <p>
             <strong>Segurança.</strong> Os dados ficam em banco e armazenamento privados, com acesso restrito por papel
-            (RH e administradores convidados). Currículos e vídeos só abrem por links temporários de 2 minutos. Toda a
+            (RH e administradores convidados). Currículos só abrem por links temporários de 2 minutos. Toda a
             comunicação é criptografada (HTTPS).
           </p>
           <p>

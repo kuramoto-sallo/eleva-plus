@@ -2,8 +2,8 @@
 
 # ELEVE+ — site de inscrição do Programa de Estágio do Grupo Sallo
 
-Site público onde candidatos se inscrevem (formulário, vídeo de até 1 minuto e currículo) e área restrita onde o RH
-avalia, exporta e exclui inscrições. Construído do zero; o MVP do Lovable é só referência visual e de funcionalidade
+Site público onde candidatos se inscrevem (formulário e currículo em PDF; o vídeo deixou de ser pedido em 21/12/2026)
+e área restrita onde o RH avalia, exporta e exclui inscrições. Construído do zero; o MVP do Lovable é só referência visual e de funcionalidade
 (ver `docs/referencia/inventario-mvp.md`). Nenhum código do MVP é reaproveitado.
 
 Nome oficial do programa: **ELEVE+** (sempre em caixa alta, com o sinal de mais). O repositório se chama `eleva-plus`.

@@ -9,24 +9,23 @@ resume o que o schema (`supabase/migrations/20261126200000_inscricoes.sql`) impl
 Todos obrigatórios, exceto LinkedIn. Base legal: procedimento preliminar a contrato (LGPD, art. 7º, V),
 aprovada pelo jurídico em 26/11/2026.
 
-| Etapa             | Campo                     | Coluna                                | Regra                                                                     |
-| ----------------- | ------------------------- | ------------------------------------- | ------------------------------------------------------------------------- |
-| 1. Dados pessoais | Nome completo             | `full_name`                           | 3 a 120 caracteres                                                        |
-|                   | Data de nascimento        | `birth_date`                          | 16 anos ou mais na data do envio; entre 1930 e 2012 (desde 30/11/2026)    |
-|                   | E-mail                    | `email`                               | minúsculas, até 254; um por processo                                      |
-|                   | Telefone/WhatsApp com DDD | `phone`                               | só dígitos, DDD + 8 ou 9 dígitos (`lib/validation/phone.ts`)              |
-|                   | Cidade                    | `city`                                | 2 a 80 caracteres                                                         |
-|                   | Estado (UF)               | `state`                               | uma das 27 UFs                                                            |
-| 2. Formação       | Instituição de ensino     | `institution`                         | 2 a 120 caracteres                                                        |
-|                   | Curso                     | `course`                              | texto livre, 2 a 120 caracteres                                           |
-|                   | Semestre/período atual    | `semester`                            | 1 a 10                                                                    |
-|                   | Previsão de conclusão     | `graduation_month`, `graduation_year` | qualquer mês de 2027 a 2029, não barra a inscrição (desde 16/12/2026)     |
-| 3. Interesses     | Área de interesse         | `interest_area`                       | uma macroárea: Operações, Produto, Mercado, Gestão                        |
-|                   | Disponibilidade           | `availability`                        | Manhã ou Tarde (turno fixo de 6 h)                                        |
-|                   | LinkedIn (opcional)       | `linkedin_url`                        | começa com `https://linkedin.com/` ou `https://www.linkedin.com/`         |
-|                   | Currículo                 | `resume_path`                         | PDF até 10 MB, bucket privado `candidate-files`                           |
-| 4. Vídeo e envio  | Vídeo de até 1 minuto     | `video_path` ou `video_url`           | upload MP4/MOV/WebM até 50 MB, ou link do YouTube; exatamente um dos dois |
-|                   | Aceite da política        | `consent_version`, `consent_at`       | versão do texto e momento do aceite                                       |
+| Etapa                 | Campo                     | Coluna                                | Regra                                                                  |
+| --------------------- | ------------------------- | ------------------------------------- | ---------------------------------------------------------------------- |
+| 1. Dados pessoais     | Nome completo             | `full_name`                           | 3 a 120 caracteres                                                     |
+|                       | Data de nascimento        | `birth_date`                          | 16 anos ou mais na data do envio; entre 1930 e 2012 (desde 30/11/2026) |
+|                       | E-mail                    | `email`                               | minúsculas, até 254; um por processo                                   |
+|                       | Telefone/WhatsApp com DDD | `phone`                               | só dígitos, DDD + 8 ou 9 dígitos (`lib/validation/phone.ts`)           |
+|                       | Cidade                    | `city`                                | 2 a 80 caracteres                                                      |
+|                       | Estado (UF)               | `state`                               | uma das 27 UFs                                                         |
+| 2. Formação           | Instituição de ensino     | `institution`                         | 2 a 120 caracteres                                                     |
+|                       | Curso                     | `course`                              | texto livre, 2 a 120 caracteres                                        |
+|                       | Semestre/período atual    | `semester`                            | 1 a 10                                                                 |
+|                       | Previsão de conclusão     | `graduation_month`, `graduation_year` | qualquer mês de 2027 a 2029, não barra a inscrição (desde 16/12/2026)  |
+| 3. Interesses e envio | Área de interesse         | `interest_area`                       | uma macroárea: Operações, Produto, Mercado, Gestão                     |
+|                       | Disponibilidade           | `availability`                        | Manhã ou Tarde (turno fixo de 6 h)                                     |
+|                       | LinkedIn (opcional)       | `linkedin_url`                        | começa com `https://linkedin.com/` ou `https://www.linkedin.com/`      |
+|                       | Currículo                 | `resume_path`                         | PDF até 10 MB, bucket privado `candidate-files`                        |
+|                       | Aceite da política        | `consent_version`, `consent_at`       | versão do texto e momento do aceite                                    |
 
 **Data de nascimento** (incluída em 30/11/2026, a pedido do RH): confirma a idade mínima do estágio (Lei
 11.788/2008) e indica quem é menor de 18 anos, caso em que o termo de compromisso é assinado também pelo responsável.
@@ -38,9 +37,12 @@ Processos, Qualidade, Logística); Produto (Estilo, Modelagem, Desenvolvimento, 
 (Comercial B2B, E-commerce, Marketing, Trade, Lojas); Gestão (Financeiro, Controladoria, Gestão de Pessoas,
 TI & Dados).
 
+O vídeo deixou de ser pedido em 21/12/2026. As colunas `video_path` e `video_url` continuam no banco só para as
+inscrições antigas (no máximo uma das duas preenchida) e são apagadas pela retenção junto com a inscrição.
+
 ## Status
 
-Seguem as 4 etapas da seção Etapas do site: Inscrição com vídeo, Testes Mindsight, Sallo Experience e Painel com
+Seguem as 4 etapas da seção Etapas do site: Inscrição, Testes Mindsight, Sallo Experience e Painel com
 Gestores (o Painel é a última fase). O RH muda o status; cada mudança vai para
 `application_status_history` com quem mudou, e o candidato recebe e-mail a cada fase.
 
